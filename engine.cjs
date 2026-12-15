@@ -800,6 +800,8 @@ async function getWalletDossier(addr) {
 
 
 const COPILOT_FILE = path.join(DATA_DIR, "huntr_copilot.jsonl");
+const OPEN_STATE_FILE = path.join(DATA_DIR, "huntr_open_state.json");
+function saveOpenState() { try { fs.writeFileSync(OPEN_STATE_FILE, JSON.stringify([...copilotOpen.entries()], null, 2)); } catch {} }
 const copilotOpen = new Map(), copilotArmed = new Map(), copilotClosed = [], copilotCooldown = new Map();
 const copilotCandleCache = new Map();
 let copilotStepping = false;
@@ -818,6 +820,10 @@ try {
       } catch {}
     }
     if (copilotClosed.length > 500) copilotClosed.length = 500;
+  }
+  if (fs.existsSync(OPEN_STATE_FILE)) {
+    const arr = JSON.parse(fs.readFileSync(OPEN_STATE_FILE, "utf8"));
+    if (Array.isArray(arr)) for (const [k, v] of arr) if (k && v && v.entryPrice > 0) copilotOpen.set(k, v);
   }
 } catch {}
 
@@ -1000,7 +1006,7 @@ async function stepCopilot(exitsOnly = false) {
         copilotClosed.unshift(rec); if (copilotClosed.length > 500) copilotClosed.pop();
         const cdUntil = now + (netPct <= 0 ? 90 : 45) * 60_000;
         if (pos.baseTok) copilotCooldown.set(pos.baseTok, cdUntil);
-        copilotCooldown.set(poolAddr, cdUntil); copilotOpen.delete(poolAddr);
+        copilotCooldown.set(poolAddr, cdUntil); copilotOpen.delete(poolAddr); saveOpenState();
         try { fs.appendFileSync(COPILOT_FILE, JSON.stringify(rec) + "\n"); } catch {}
       }
     }
@@ -1096,6 +1102,7 @@ async function stepCopilot(exitsOnly = false) {
         botNetUsd: c.micro?.botNetUsd || 0, orgNetUsd: c.micro?.orgNetUsd || 0,
         candle: entryCandle ? { g: entryCandle.greenStreak, r: entryCandle.redStreak, barPct: entryCandle.livePct, redVolPct: entryCandle.redVolPct } : null
       });
+      saveOpenState();
     }
 
     for (const [k, v] of copilotArmed.entries()) if (now - v.ts > 25 * 60_000) copilotArmed.delete(k);
