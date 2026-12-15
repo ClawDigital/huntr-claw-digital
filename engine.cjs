@@ -981,7 +981,7 @@ async function stepCopilot(exitsOnly = false) {
           reason = `G1_TRAIL(pk:+${pos.peakPct.toFixed(1)}%)`;
         } else if ((curMode === "DUMP_TRAP" || curMode === "BOTH_DRAINING") && pct >= 3.5 && (candle?.confirmedRed || pct <= pos.peakPct - 1.0)) {
           reason = `G1_VERDICT_LOCK_${curMode}`;
-        } else if ((curMode === "DUMP_TRAP" || curMode === "BOTH_DRAINING") && pct <= -3.5 && (!candle || candle.redVolPct >= 55)) {
+        } else if ((curMode === "DUMP_TRAP" || curMode === "BOTH_DRAINING") && pct <= -0.5) {
           reason = `G1_VERDICT_CUT_${curMode}`;
         } else if (pct <= -7.0) reason = "G1_SL_7";
         else if (holdSec >= 2100) reason = "G1_TIME_35M";
@@ -1055,6 +1055,7 @@ async function stepCopilot(exitsOnly = false) {
       if (avgTx > 0 && avgTx < 20) continue; // Block <$20/tx $1 sybil micro-bump farms
 
       const isFlywheel = !!(micro && micro.hunterMode === "FLYWHEEL_MODE" && micro.botNetUsd >= 180 && micro.orgNetUsd >= 180);
+      const isStealthMev = p.liq >= 4500 && p.liq <= 35000 && wash <= 2.5 && avgTx >= 55 && volToLiq >= 0.35 && volToLiq < 1.5 && chg5m >= 0.3 && chg5m <= 10;
       const isStealthMev = p.liq >= 4500 && p.liq <= 35000 && wash <= 2.5 && avgTx >= 55 && volToLiq >= 0.35 && volToLiq < 1.5 && chg5m >= 0.3 && chg5m <= 10;
       const isGear2 = (volToLiq >= 1.5 && buyRatio >= 0.60 && totalTx >= 25) || (isLaunchpad && isFlywheel && volToLiq >= 1.2);
       const isGear1 = !isGear2 && (
