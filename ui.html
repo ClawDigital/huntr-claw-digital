@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HUNTR // CLAW DIGITAL — Live Solana Microstructure Pulse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root {
@@ -391,6 +391,58 @@ pre.sdk {
 }
 #toast.show { opacity: 1; transform: translateY(0); }
 select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); padding: 4px 8px; border-radius: 7px; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+
+/* === HUNTR DESK POLISH === */
+.hero-left { flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; }
+.hero-stats { flex-shrink: 0 !important; }
+.replay-strip { max-width: 100% !important; }
+
+body { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important; }
+.brand-title { font-family: 'Michroma', sans-serif !important; letter-spacing: 0.12em !important; font-size: 18px !important; }
+.brand-title span:first-child { color: #f8fafc; text-shadow: 0 0 18px rgba(52,211,153,0.35); }
+.brand-title .dim, .brand-title span:last-child { font-size: 11px; opacity: 0.55; letter-spacing: 0.14em; }
+.hero-headline {
+  font-family: 'Michroma', sans-serif !important;
+  font-size: 24px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.04em !important;
+  color: #f8fafc !important;
+  text-shadow: 0 0 24px rgba(56,189,248,0.22);
+  margin-bottom: 8px !important;
+}
+.hero-sub { font-size: 13.5px !important; color: #94a3b8 !important; max-width: 680px; line-height: 1.5 !important; }
+.hero-sub b { color: #e2e8f0; font-weight: 600; }
+.replay-strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.replay-strip::-webkit-scrollbar { display: none; }
+.replay-chip { flex-shrink: 0 !important; white-space: nowrap !important; }
+.cg-ticker-wrap {
+  width: 100%; overflow: hidden; height: 28px; display: flex; align-items: center;
+  background: rgba(8,13,24,0.88); border-bottom: 1px solid rgba(148,163,184,0.12);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #94a3b8;
+}
+.cg-ticker-track {
+  display: inline-flex; gap: 28px; white-space: nowrap; padding-left: 16px;
+  animation: cgScroll 42s linear infinite;
+}
+.cg-ticker-wrap:hover .cg-ticker-track { animation-play-state: paused; }
+@keyframes cgScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.cg-tick-item { display: inline-flex; align-items: center; gap: 6px; }
+.cg-tick-sym { color: #e2e8f0; font-weight: 600; }
+.btn-wallet {
+  background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.18)) !important;
+  border: 1px solid rgba(52,211,153,0.45) !important; color: #ecfdf5 !important; font-weight: 700 !important;
+}
+.btn-wallet:hover { border-color: #34d399 !important; box-shadow: 0 0 14px rgba(52,211,153,0.25); }
+#colCoil .card, #colCoil .bcard { border-top: 2px solid rgba(56,189,248,0.45) !important; }
+#colIgn  .card, #colIgn  .bcard { border-top: 2px solid rgba(52,211,153,0.5) !important; }
+#colExp  .card, #colExp  .bcard { border-top: 2px solid rgba(244,63,94,0.5) !important; }
+.tx-live-link {
+  color: #34d399 !important; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
+  text-decoration: none; border-bottom: 1px dotted rgba(52,211,153,0.6); padding: 1px 4px;
+  background: rgba(16,185,129,0.12); border-radius: 4px;
+}
+.tx-live-link:hover { background: rgba(16,185,129,0.25); }
+
 </style>
 
 <style id="huntr-sharp-v2">
@@ -497,17 +549,19 @@ select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); pa
       <button class="btn" onclick="openDrawer('species')">🧬 192h Species Proof</button>
       <button class="btn" onclick="openDrawer('history')" id="btnHist">🏆 Verified History</button>
       <button class="btn btn-vio" onclick="openDrawer('flags')" id="btnFlags">⚑ Squads (0)</button>
-      <button class="btn btn-em" onclick="openDrawer('sdk')">🔌 Sniper Guardrail API</button>
+      <button class="btn" onclick="openDrawer('sdk')">🔌 Guardrail API</button>
+      <button class="btn btn-wallet" id="btnWallet" onclick="connectHuntrWallet()">⚡ Connect Wallet</button>
     </div>
   </div>
 
+  <div class="cg-ticker-wrap"><div class="cg-ticker-track" id="cgTickerTrack"><span class="cg-tick-item"><span class="cg-tick-sym">COINGECKO PRO</span><span>Loading live Solana &amp; trending feeds...</span></span></div></div>
   <div class="wrap">
     <!-- CO-PILOT HERO RIBBON ("HUMANS AREN'T FAST ENOUGH") -->
     <div class="hero-ribbon">
       <div class="hero-left">
-        <div class="hero-kicker mono"><span class="live-dot"></span> SOLANA MICROSTRUCTURE X-RAY · CLICK ANY POOL OR REPLAY TO LOOK BEHIND THE CANDLES</div>
-        <div class="hero-headline">A green candle isn't truth — expose the bot squads moving Solana's long tail before you click buy.</div>
-        <div class="hero-sub">Watch live CoinGecko pools move from silent bot coiling to green churn staircases to dump traps — or inspect HUNTR Co-Pilot's automated 1m churn-shutoff exits.</div>
+        <div class="hero-kicker mono"><span class="live-dot"></span> SOLANA MICROSTRUCTURE X-RAY</div>
+        <div class="hero-headline">Are you fast enough?</div>
+        <div class="hero-sub">Automation owns the trenches. HUNTR exposes the microstructure you can't see—<b>let the Co-Pilot fly while you ride.</b></div>
         <div class="replay-strip" id="replayStrip">
           <span class="mut mono" style="font-size:10px">Loading live Co-Pilot replays...</span>
         </div>
@@ -515,7 +569,7 @@ select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); pa
 
       <div class="hero-stats">
         <div class="stat-pill">
-          <div class="lbl">1:1 Tape Co-Pilot (1.2% Fee)</div>
+          <div class="lbl">Co-Pilot Net (4.0% Fee/Slip)</div>
           <div class="val pos" id="heroNet">--</div>
           <div class="sub" id="heroSub">CoinGecko 1m Churn</div>
         </div>
@@ -560,7 +614,7 @@ select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); pa
       <div class="glass-shell pulse-col col-ign">
         <div class="col-head">
           <div>
-            <div class="col-title">⚡ IGNITION · RIDE SIDECAR</div>
+            <div class="col-title">⚡ IGNITION · LIVE RUNNERS</div>
             <div class="col-sub">Active green staircases &amp; live Co-Pilot positions riding 1m churn</div>
           </div>
           <span class="col-cnt" id="cntIgn">0 LIVE</span>
@@ -572,7 +626,7 @@ select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); pa
       <div class="glass-shell pulse-col col-exp">
         <div class="col-head">
           <div>
-            <div class="col-title">🎯 EXPOSED · DUMP &amp; FAKE WASH</div>
+            <div class="col-title">🎯 EXPOSED · RUGS &amp; WASH</div>
             <div class="col-sub">Bots unloading into retail, $2 bump-wash traps &amp; churn-shutoff exits</div>
           </div>
           <span class="col-cnt" id="cntExp">0 LIVE</span>
@@ -749,7 +803,7 @@ function classifySpecies(p) {
   if (p.hunterMode === "DUMP_TRAP" || p.hunterMode === "BOTH_DRAINING" || p.hunterMode === "LP_PULL_RUG")
     return { id: "DUMP_TRAP", lbl: "DUMP TRAP · BOTS SELLING", tip: "Bot wallets are actively dumping into buyers or draining liquidity", cls: "b-r", col: "exp" };
   if (p.hunterMode === "WASH_ONLY" || (avgTx > 0 && avgTx < 10 && w >= 1.8) || (w > 3.0 && avgTx > 0 && avgTx < 15))
-    return { id: "MICRO_BUMP", lbl: "FAKE WASH · $2 SPAM", tip: "Tiny automated bump-wash trades faking trending volume", cls: "b-y", col: "exp" };
+    return { id: "MICRO_BUMP", lbl: "WASH · $2 SPAM", tip: "Tiny automated bump-wash trades faking trending volume", cls: "b-y", col: "exp" };
   if (p.hunterMode === "FLYWHEEL_MODE")
     return { id: "FLYWHEEL", lbl: "STAIRCASE · BOTS + BUYERS", tip: "Bot market makers AND real retail buyers both pushing net positive", cls: "b-g", col: "ign" };
   if (w > 0 && w <= 2.5 && avgTx >= 60 && vl < 1.5 && liq >= 4000 && liq < 80000)
@@ -838,7 +892,7 @@ function buildBubbleCard(p, opts = {}) {
       : `openXray('${p.addr}','${safeName}', null)`;
 
   const extraCls = livePos ? "is-live-pos" : winClose ? "is-winner" : "";
-  const clipChip = p.topClip ? `<span class="badge b-c" title="Repeated identical order size across wallets — automated bot script signature">Clip ${p.topClip}</span>` : (p.atomicBots ? `<span class="badge b-p" title="Atomic MEV bot wallets detected in recent pool swaps">${p.atomicBots} MEV</span>` : "");
+  const clipChip = p.topClip ? `<span class="badge b-c" title="Repeated identical order size across wallets — automated bot script signature">Avg Clip ${p.topClip}S</span>` : (p.atomicBots ? `<span class="badge b-p" title="Atomic MEV bot wallets detected in recent pool swaps">${p.atomicBots} MEV</span>` : "");
   const buyHref = `https://jup.ag/swap/SOL-${p.baseTok || p.addr || livePos?.baseTok || winClose?.baseTok || ""}`;
 
   return `<div class="bcard ${extraCls}" onclick="${clickAttr}">
@@ -905,15 +959,18 @@ function renderBoard() {
     ? `${openCards.length} LIVE POSITION${openCards.length>1?"S":""} OPEN`
     : `SCANNING LIVE TAPE · ${armedCnt} COIL${armedCnt===1?"":"S"} ARMED`;
   const ledgerRows = recent.map((c, idx) => {
-    const win = Number(c.netPct || 0) > 0;
-    const sn = String(c.name || "").replace(/['"]/g, "");
-    const pctStr = (win ? "+" : "") + Number(c.netPct || 0).toFixed(2) + "%";
-    const why = String(c.reason || "").split("(")[0].replace(/^G[12]_/, "");
-    return `<div class="cp-row ${win?"cp-win":"cp-loss"}" onclick="openXray('${c.poolAddr}','${sn}',{kind:'closed',idx:${idx}})">` +
-      `<div style="min-width:0"><b style="color:#f8fafc">${c.name}</b> <span class="mut mono" style="font-size:9px">pk +${c.peakPct||0}% · ${c.holdSec||0}s · ${why}</span></div>` +
-      `<span class="cp-tag ${win?"cp-tag-w":"cp-tag-l"}">${win?"WIN":"LOSS"} ${pctStr}</span>` +
-      `<span class="cyn mono" style="font-size:9px">REPLAY ↗</span>` +
-    `</div>`;
+    const adj = adj4Pct(c.netPct);
+      const win = adj > 0;
+      const sn = String(c.name || "").replace(/['"]/g, "");
+      const pctStr = (win ? "+" : "") + adj.toFixed(2) + "%";
+      const why = cleanReasonTag(c.reason);
+      const liveSig = window.rig4TxMap[String(c.name || "").toUpperCase()];
+      const actionEl = liveSig ? `<a class="tx-live-link" href="https://solscan.io/tx/${liveSig}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LIVE TX ↗</a>` : `<span class="cyn mono" style="font-size:9px">REPLAY ↗</span>`;
+      return `<div class="cp-row ${win?"cp-win":"cp-loss"}" onclick="openXray('${c.poolAddr}','${sn}',{kind:'closed',idx:${idx}})">` +
+        `<div style="min-width:0"><b style="color:#f8fafc">${c.name}</b> <span class="mut mono" style="font-size:9px">pk +${c.peakPct||0}% · ${c.holdSec||0}s · ${why}</span></div>` +
+        `<span class="cp-tag ${win?"cp-tag-w":"cp-tag-l"}">${win?"WIN":"LOSS"} ${pctStr}</span>` +
+        actionEl +
+      `</div>`;
   }).join("");
   const cpBox = `<div class="cp-box"><div class="cp-hdr"><span>⚡ CO-PILOT TAPE LEDGER · ${stTxt}</span><span class="mut mono" style="cursor:pointer" onclick="openDrawer('history')">ALL ${copilotData?.stats?.n||0} ↗</span></div>${ledgerRows || '<div class="mut mono" style="font-size:10px">Waiting for first live fill...</div>'}</div>`;
   const ignPoolCards = igns.slice(0, Math.max(2, 6 - openCards.length)).map(p => buildBubbleCard(p));
@@ -928,21 +985,77 @@ function renderBoard() {
   document.getElementById("colExp").innerHTML  = expPoolCards.join("") || '<div class="mut mono" style="padding:20px;text-align:center">No active dump traps on board.</div>';
 }
 
+
+window.rig4TxMap = {};
+function cleanReasonTag(raw) {
+  const s = String(raw || "").toUpperCase();
+  if (s.includes("HARD_TP")) return "HARD TP +11%";
+  if (s.includes("DRAINING")) return "TP +20% · DRAIN EXIT";
+  if (s.includes("RATCHET") && s.includes("TRAIL")) return "TP +20% · TRAIL LOCK";
+  if (s.includes("RATCHET") && s.includes("RED_CHURN")) return "TP +20% · CHURN EXIT";
+  if (s.includes("STALE")) return "STALE EXIT";
+  if (s.includes("RED_CHURN")) return "CHURN EXIT";
+  if (s.includes("TRAIL")) return "TRAIL LOCK";
+  if (s.includes("SL_")) return "STOP LOSS";
+  return s.split("(")[0].replace(/^G[12]_/, "").replace(/_/g, " ").slice(0, 20) || "SIGNAL EXIT";
+}
+function adj4Pct(netPct) { return +(Number(netPct || 0) - 2.8).toFixed(2); }
+async function connectHuntrWallet() {
+  const btn = document.getElementById("btnWallet");
+  try {
+    const prov = window.solana || window.phantom?.solana;
+    if (!prov) { window.open("https://jup.ag", "_blank"); return; }
+    const resp = await prov.connect();
+    const pk = resp.publicKey.toString();
+    if (btn) btn.textContent = "⚡ " + pk.slice(0, 4) + ".." + pk.slice(-4);
+  } catch (e) { console.warn("Wallet connect cancelled", e); }
+}
+async function refreshCgTickerAndTxs() {
+  try {
+    const r = await fetch("/api/cg-ticker");
+    if (r.ok) {
+      const d = await r.json();
+      if (d.items?.length) {
+        const html = d.items.map(it => {
+          const cls = it.chg >= 0 ? "pos" : "neg";
+          const sign = it.chg >= 0 ? "+" : "";
+          return '<span class="cg-tick-item"><span class="cg-tick-sym">' + it.sym + '</span><span>' + it.px + '</span><span class="' + cls + '">' + sign + it.chg.toFixed(1) + '%</span></span>';
+        }).join('<span style="opacity:.25">·</span>');
+        const el = document.getElementById("cgTickerTrack");
+        if (el) el.innerHTML = html + '<span style="opacity:.25">·</span>' + html;
+      }
+    }
+  } catch {}
+  try {
+    const r2 = await fetch("/api/rig4-txs");
+    if (r2.ok) { const d2 = await r2.json(); window.rig4TxMap = d2.txs || {}; }
+  } catch {}
+}
+setTimeout(refreshCgTickerAndTxs, 400);
+setInterval(refreshCgTickerAndTxs, 30000);
+
 function renderTop(mx, cp) {
   const m = mx.macro || {}, mat = mx.matrix || {}, fl = mx.flags || { wallets: {}, clips: {} };
   const flagCnt = Object.keys(fl.wallets || {}).length + Object.keys(fl.clips || {}).length;
   document.getElementById("btnFlags").textContent = `⚑ Squads (${flagCnt})`;
-  document.getElementById("topSync").textContent = `LIVE MAINNET · ${mat.tapeSizeMB || 135}MB · ${(mat.updatedAt || "").slice(11, 19)} UTC`;
+  document.getElementById("topSync").textContent = `LIVE MAINNET · ${(mat.pools||[]).length || mat.poolCount || 0} POOLS · ${(mat.updatedAt || "").slice(11, 19)} UTC`;
   document.getElementById("topGlob").innerHTML = `24h Mcap <b class="${(m.mcapChg24h||0)>=0?'pos':'neg'}">${(m.mcapChg24h||0)>=0?'+':''}${m.mcapChg24h||0}%</b>`;
   document.getElementById("topFng").innerHTML = `F&amp;G <b class="${(m.fngVal||50)<=25?'neg':'pos'}">${m.fngVal??"--"}</b>`;
 
   if (!cp) return;
   const st = cp.stats || {};
   const openSum = (cp.open || []).reduce((s, o) => s + Number(o.lastPct || 0), 0);
-  document.getElementById("heroNet").textContent = `${(st.netPct||0)>=0?'+':''}${st.netPct||0}%`;
-  document.getElementById("heroSub").textContent = cp.open?.length ? `LIVE OPEN: ${openSum>=0?'+':''}${openSum.toFixed(1)}%` : `CoinGecko Pro 1m Churn`;
-  document.getElementById("heroPf").textContent = `PF ${st.profitFactor || 0}`;
-  document.getElementById("heroWr").textContent = `${st.wins||0}/${st.n||0} Wins (${st.winRate||0}% WR)`;
+  const closedAll = cp.closed || [];
+    const nTrades = st.n || closedAll.length || 0;
+    const net4 = +(Number(st.netPct || 0) - nTrades * 2.8).toFixed(2);
+    let gWin = 0, gLoss = 0, wCnt = 0;
+    closedAll.forEach(c => { const v = adj4Pct(c.netPct); if (v > 0) { gWin += v; wCnt++; } else { gLoss += Math.abs(v); } });
+    const pf4 = gLoss > 0 ? (gWin / gLoss).toFixed(2) : (st.profitFactor || 0);
+    const wr4 = closedAll.length ? Math.round((wCnt / closedAll.length) * 100) : (st.winRate || 0);
+    document.getElementById("heroNet").textContent = `${net4>=0?'+':''}${net4}%`;
+    document.getElementById("heroSub").textContent = cp.open?.length ? `LIVE OPEN: ${openSum>=0?'+':''}${openSum.toFixed(1)}%` : `CoinGecko Pro 1m Churn`;
+    document.getElementById("heroPf").textContent = `PF ${pf4}`;
+    document.getElementById("heroWr").textContent = `${wCnt||st.wins||0}/${nTrades} Wins (${wr4}% WR)`;
   document.getElementById("btnHist").textContent = `🏆 Verified History (${st.n || 0})`;
 
   const chips = [];
@@ -1117,7 +1230,7 @@ if (lastPullTs && (!exitTs || Math.abs(lastPullTs - exitTs) > 180)) {
   markers.push({ time: lastPullTs, position: "aboveBar", color: "#fb7185", shape: "arrowDown", text: "PULL / BLEED" });
 }
 if (trade?.entryPrice) {
-  candleSeries.createPriceLine({ price: trade.entryPrice, color: "#f59e0b", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "BOT ENTRY" });
+  candleSeries.createPriceLine({ price: trade.entryPrice, color: "#f59e0b", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SIGNAL ENTRY" });
   if (buyTs) markers.push({ time: buyTs, position: "belowBar", color: "#facc15", shape: "circle", text: "★ ENTRY" });
 }
 if (trade?.exitPrice) {
@@ -1283,14 +1396,14 @@ async function openXray(poolAddr, poolName, ref) {
     const dur = trade.holdSec ? `${Math.floor(trade.holdSec/60)}m ${trade.holdSec%60}s` : "LIVE";
     rep.innerHTML = `<div class="replay-card mono">
       <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800">
-        <span style="color:#e9d5ff">● CO-PILOT EXECUTION REPLAY · ${trade.name}</span>
+        <span style="color:#e9d5ff">● LIVE SIGNAL REPLAY · ${trade.name}</span>
         <span class="${pct>=0?'pos':'neg'}">${isOpen?'LIVE OPEN':'CLOSED '+dur} · ${pct>=0?'+':''}${pct}%</span>
       </div>
       <div class="replay-grid">
         <div class="rstep"><div class="k">1. TRIGGER</div><div class="v">${trade.trigger||trade.gear}</div><div class="s">Bot ${m.botPct}% · AvgTx $${avgTx.toFixed(0)}</div></div>
         <div class="rstep"><div class="k">2. ENTRY</div><div class="v pos">${fmtPx(trade.entryPrice)}</div><div class="s">100% CoinGecko Signal</div></div>
         <div class="rstep"><div class="k">3. EXIT PATH</div><div class="v amb">${isOpen?(trade.armedTrail?'🔒 TRAIL ARMED':'RIDING 1M'):trade.reason}</div><div class="s">${isOpen?'Live 18s 1m Churn':'Peak +'+trade.peakPct+'%'}</div></div>
-        <div class="rstep"><div class="k">4. OUTCOME</div><div class="v ${pct>=0?'pos':'neg'}" style="font-size:13.5px">${pct>=0?'+':''}${pct}% ${isOpen?'LIVE':'NET'}</div><div class="s">After 1.2% RT Fee</div></div>
+        <div class="rstep"><div class="k">4. OUTCOME</div><div class="v ${pct>=0?'pos':'neg'}" style="font-size:13.5px">${pct>=0?'+':''}${pct}% ${isOpen?'LIVE':'NET'}</div><div class="s">After 4.0% Fee/Slip</div></div>
       </div>
     </div>`;
   } else rep.innerHTML = "";

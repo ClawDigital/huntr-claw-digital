@@ -1,66 +1,46 @@
-# HUNTR // Claw Digital
+# HUNTR // CLAW DIGITAL
 
-**Automated Solana Long-Tail MEV Cluster Co-Pilot & Risk Guardrail Engine**  
-Built for the **CoinGecko Long Tail Hackathon — Track 1: Trading & Financial Markets**.
+**Are you fast enough?**
+Automation owns the trenches. **HUNTR** exposes the Solana microstructure you can't see—**let the Co-Pilot fly while you ride.**
 
-- **Live HTTPS Demo:** https://huntr.74-208-147-73.sslip.io
-- **Data Attribution:** [Powered by CoinGecko API](https://www.coingecko.com/en/api)
-
----
-
-## The Problem
-Traders and automated snipers on Solana's long tail see a green candle and trending volume and assume the move is organic. In reality, thin long-tail pools are frequently driven by multi-wallet wash-churn squads (`CHURN_MM`), identical decimal-clip bots (`DEC_CLUSTER`), atomic MEV relayers (`ATOMIC_MEV`), and coordinated dump traps.
-
-**HUNTR** pairs live CoinGecko Pro on-chain discovery with real-time trade/candle forensics and a 1:1 live-tape Co-Pilot:
-1. **3-Column Lifecycle Board:** Sorts live Solana pools into **COILING (Stealth MEV)** -> **IGNITION (Active Churn / Co-Pilot)** -> **EXPOSED (Dump & Fake Wash Traps)**.
-2. **MEV Topology & X-Ray Modal:** Maps shared SOL funder hubs, linked bot clusters, identical clip sizes, and 1m CoinGecko OHLCV wave phases (`G1 IMPULSE` -> `G2 STAIRCASE` -> `PULL/BLEED`).
-3. **Automated Co-Pilot & Guardrail API (`/api/guard`):** Evaluates live 1m candle churn and per-wallet Bot vs. Organic net flow to filter dump traps and model entries/exits with transparent fee accounting.
+A real-time Solana microstructure X-ray and automated Co-Pilot terminal powered by the **CoinGecko Pro API**. Built to separate real organic demand from multi-wallet MEV squads, artificial staircases, and $2 bump-wash traps across Meteora, PumpSwap, Raydium, and launchpads.
 
 ---
 
-## How CoinGecko API Is Used
-CoinGecko Pro API drives 100% of market discovery, pool telemetry, candle structure, and wallet profiling:
-- `/onchain/networks/solana/trending_pools` & `/new_pools` — Multi-DEX long-tail pool discovery across PumpSwap, Meteora DAMM v2, Meteora DBC, and Raydium.
-- `/onchain/networks/solana/dexes/{dex}/pools` — Venue-specific pool feeds.
-- `/onchain/networks/solana/pools/{pool}/trades` — Live swap tape used to classify `ATOMIC_MEV`, `DEC_CLUSTER`, `CHURN_MM`, `MICRO_BUMP`, and `ORGANIC` wallets and compute per-wallet Bot vs. Organic net flow.
-- `/onchain/networks/solana/pools/{pool}/ohlcv/minute` — 1-minute OHLCV candles powering the TradingView Lightweight Charts modal, wave phase classifier, and Co-Pilot churn-exit engine.
-- `/onchain/wallets/{address}/pnl` — Realized PnL and token-level dossier inspection on any flagged wallet.
-- `/global` & `/derivatives/underlyings` — Live macro market context in the header bar.
+### Core Features
+
+- **Three-Stage Microstructure Board**
+  - **Coiling · Stealth MEV:** Detects quiet multi-wallet loading and bot accumulation before breakout.
+  - **Ignition · Live Runners:** Tracks active green 1-minute staircases and automated Co-Pilot exits.
+  - **Exposed · Rugs & Wash:** Flags active dump traps, bot unloading, and $2 micro-wash spam in real time.
+- **Pool X-Ray & MEV Topology:** Click any pool for 1-minute CoinGecko Pro OHLCV candles overlaid with signal entries/exits, a live wallet topology graph separating bot volume from organic flow, and clickable Solscan swap verification.
+- **Honest Forward-Tested Co-Pilot (4.0% Fee/Slippage Tax):** Every live signal is timestamped off CoinGecko's feed and penalized with a 4.0% round-trip fee and slippage haircut to reflect real-world Solana execution friction.
+- **CoinGecko Pro Live Ticker:** Streams live SOL/BTC/ETH pricing, 24h market cap shifts, and CoinGecko Trending tokens directly in the desk header.
+- **Sniper Guardrail API (`/api/guard`):** Exposes real-time pool safety, bot-vs-organic net flow, atomic MEV wallet counts, and wash-cluster flags as a clean JSON endpoint for wallets, bots, and routers.
 
 ---
 
-## How Solana Is Used
-- **Mainnet Pool & Swap Forensics:** Tracks live Solana DEX pools (PumpSwap, Meteora DAMM v2, Meteora DBC, Raydium) with clickable **Solscan** transaction links on every swap in the live tape.
-- **On-Chain SOL Master-Funder Backtracing & Revert %:** Uses read-only Solana JSON-RPC (`SOLANA_RPC_URL`) to trace shared SOL funders across bot clusters and measure transaction revert rates for atomic MEV detection.
-- **Jupiter Execution Routing:** One-click **Buy on Jupiter** deep-linking pre-filled with the exact Solana base mint.
-- **Bot Guardrail API (`GET /api/guard?pool=<SOLANA_POOL_ADDRESS>`):** Returns a structured JSON risk verdict (`allow`, `signal`, `hunterMode`, `riskScore`, `maxSizeMult`, `reasons`) so external Solana trading bots and AI agents can block wash/dump traps programmatically.
+### Quick Start
 
----
-
-## Honest Execution & Risk Transparency
-- **1:1 Live Tape Replay (1.20% RT Fee Modeled):** All Co-Pilot stats displayed in the UI are recorded directly from live CoinGecko market ticks with a flat **1.20% round-trip fee** deducted from every closed trade.
-- **Visible Risk:** Thin long-tail pools carry real execution risks including sudden LP pulls, slippage gaps, and post-dump illiquidity. HUNTR logs all stop-losses and trap blocks honestly.
-- **v2 Roadmap:** CoinGecko Pro API discovery paired with a Yellowstone gRPC sub-second swap-streaming spine for live validator-speed execution.
-
----
-
-## Quick Start (Zero External npm Dependencies)
-Requires **Node.js 18+** and a CoinGecko Pro API key.
-
-```bash
-git clone https://github.com/ClawDigital/huntr-claw-digital.git
-cd huntr-claw-digital
+~~~bash
 cp .env.example .env
-# Add your COINGECKO_API_KEY to .env
-npm start
-# Open http://127.0.0.1:3281
-```
+# Add your COINGECKO_PRO_API_KEY in .env
+npm install
+node server.cjs
+~~~
 
-## API Endpoints
-| Endpoint | Description |
-| --- | --- |
-| `GET /api/matrix?group=all` | Live multi-DEX pool matrix with microstructure scores |
-| `GET /api/xray?pool=<addr>` | Full pool X-ray: 1m OHLCV, MEV topology, swap tape, guard verdict |
-| `GET /api/guard?pool=<addr>` | Sniper/bot guardrail JSON verdict (`GREEN_ENTER` / `AMBER_ARMED` / `RED_BLOCK`) |
-| `GET /api/copilot` | Live Co-Pilot open positions, armed coils, and 1:1 replay ledger |
-| `GET /api/dossier?addr=<wallet>` | Wallet PnL + Solana master-funder backtrace |
+Open `http://127.0.0.1:3281`.
+
+---
+
+### API Endpoints
+
+- `GET /api/matrix?group=all` — Live 3-column pool classifications & macro stats
+- `GET /api/xray?pool=<POOL_ADDR>` — Full OHLCV candles, MEV topology, and mainnet swap tape
+- `GET /api/guard?pool=<POOL_ADDR>` — Lightweight Sniper Guardrail JSON verdict
+- `GET /api/copilot` — Live forward-tested Co-Pilot positions and verified ledger
+- `GET /api/cg-ticker` — Live CoinGecko Pro market & trending ticker feed
+
+---
+
+*Built by [Claw Digital](https://github.com/ClawDigital) · Powered by CoinGecko Pro API.*
