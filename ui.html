@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUNTR // CLAW DIGITAL — Live Solana Microstructure Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root {
+  --bg: #03050a;
+  --txt: #f1f5f9;
+  --muted: #8a9bb5;
+  --bd: rgba(255, 255, 255, 0.09);
+  --bd-hi: rgba(255, 255, 255, 0.18);
+  --c-coil: #22d3ee;
+  --c-ign: #10b981;
+  --c-exp: #fb7185;
+  --c-amb: #fbbf24;
+  --c-vio: #a855f7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 12.5px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+.mut { color: var(--muted); }
+.pos { color: #34d399; }
+.neg { color: #fb7185; }
+.cyn { color: #67e8f9; }
+.amb { color: #fbbf24; }
+
+/* 3-COLUMN AURORA UNDER-LIGHTING (LIGHTS UP THE FROSTED BUBBLE CARDS FROM BELOW) */
+.aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.glow-pool {
+  position: absolute; border-radius: 50%; filter: blur(120px);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.gp-1 { width: 520px; height: 520px; top: 8%; left: 2%; background: radial-gradient(circle, rgba(34,211,238,0.22), transparent 70%); }
+.gp-2 { width: 600px; height: 560px; top: 4%; left: 34%; background: radial-gradient(circle, rgba(16,185,129,0.26), transparent 70%); animation-delay: -5s; }
+.gp-3 { width: 520px; height: 520px; top: 10%; right: 2%; background: radial-gradient(circle, rgba(244,63,94,0.20), transparent 70%); animation-delay: -9s; }
+.gp-4 { width: 580px; height: 340px; bottom: -140px; left: 32%; background: radial-gradient(circle, rgba(168,85,247,0.18), transparent 70%); }
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(24px, -18px, 0) scale(1.07); }
+}
+.mesh-veil {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0,0,0,0.65), transparent 85%);
+}
+
+/* LIQUID GLASS SURFACES */
+.glass-bar {
+  background: rgba(7, 11, 20, 0.74);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border-bottom: 1px solid var(--bd);
+  box-shadow: 0 10px 36px rgba(0,0,0,0.52);
+}
+.glass-shell {
+  background: linear-gradient(160deg, rgba(255,255,255,0.045) 0%, rgba(10,15,26,0.62) 100%);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid var(--bd);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 50px rgba(0,0,0,0.52);
+}
+
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 20px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-orb {
+  width: 10px; height: 10px; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 14px #34d399, 0 0 28px rgba(16,185,129,0.6);
+}
+.brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; }
+.brand-title .dim { color: rgba(255,255,255,0.22); font-weight: 400; }
+.brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.14em; font-weight: 700; }
+
+.top-center { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(255,255,255,0.045); border: 1px solid var(--bd);
+  font-size: 11px; color: #cbd5e1; white-space: nowrap;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+.top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 10px; cursor: pointer; text-decoration: none;
+  background: rgba(255,255,255,0.055); border: 1px solid var(--bd);
+  color: #e2e8f0; font-size: 11px; font-weight: 700; transition: all 0.18s ease;
+}
+.btn:hover { background: rgba(255,255,255,0.11); border-color: var(--bd-hi); transform: translateY(-1px); }
+.btn-em {
+  background: linear-gradient(135deg, rgba(16,185,129,0.26), rgba(34,211,238,0.14));
+  border-color: rgba(52,211,153,0.48); color: #a7f3d0;
+  box-shadow: 0 0 20px rgba(16,185,129,0.16);
+}
+.btn-em:hover { background: linear-gradient(135deg, rgba(16,185,129,0.38), rgba(34,211,238,0.22)); box-shadow: 0 0 24px rgba(16,185,129,0.30); }
+.btn-vio {
+  background: linear-gradient(135deg, rgba(168,85,247,0.26), rgba(236,72,153,0.14));
+  border-color: rgba(192,132,252,0.45); color: #f3e8ff;
+}
+.btn-vio:hover { background: linear-gradient(135deg, rgba(168,85,247,0.38), rgba(236,72,153,0.22)); }
+
+/* MAIN CONTAINER */
+.wrap { position: relative; z-index: 2; max-width: 1640px; margin: 0 auto; padding: 14px 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+
+/* CO-PILOT "HUMANS AREN'T FAST ENOUGH" HERO RIBBON */
+.hero-ribbon {
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: linear-gradient(120deg, rgba(16,185,129,0.10) 0%, rgba(12,18,32,0.78) 45%, rgba(168,85,247,0.11) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(52,211,153,0.26);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 44px rgba(0,0,0,0.52);
+}
+.hero-left { max-width: 560px; }
+.hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: #34d399; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 7px; }
+.hero-headline { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: -0.01em; line-height: 1.3; }
+.hero-sub { font-size: 11.5px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+.replay-strip { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+.replay-chip {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(16,185,129,0.11); border: 1px solid rgba(52,211,153,0.34);
+  color: #ecfdf5; font-size: 10.5px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  transition: all 0.16s ease;
+}
+.replay-chip:hover { background: rgba(16,185,129,0.24); transform: translateY(-1px); box-shadow: 0 0 16px rgba(16,185,129,0.26); }
+.replay-chip.live { background: rgba(34,211,238,0.15); border-color: rgba(34,211,238,0.5); color: #cffafe; }
+
+.hero-stats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.stat-pill {
+  padding: 10px 15px; border-radius: 14px;
+  background: rgba(4, 8, 16, 0.62); border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  text-align: right;
+}
+.stat-pill .lbl { font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.stat-pill .val { font-size: 20px; font-weight: 800; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.stat-pill .sub { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+/* FILTER STRIP */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.seg-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.seg {
+  border: 1px solid var(--bd); background: rgba(255,255,255,0.035); color: var(--muted);
+  padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+  backdrop-filter: blur(12px); transition: all 0.16s ease;
+}
+.seg:hover { color: #e2e8f0; border-color: var(--bd-hi); }
+.seg.active { background: rgba(16,185,129,0.18); color: #a7f3d0; border-color: rgba(52,211,153,0.48); box-shadow: 0 0 16px rgba(16,185,129,0.16); }
+.search-in {
+  background: rgba(10,16,28,0.65); backdrop-filter: blur(16px);
+  border: 1px solid var(--bd); color: var(--txt);
+  padding: 6px 13px; border-radius: 999px; font-size: 11.5px; outline: none; width: 220px;
+}
+.search-in:focus { border-color: rgba(52,211,153,0.52); box-shadow: 0 0 16px rgba(16,185,129,0.14); }
+
+/* 3-COLUMN JUPITER PULSE BUBBLE BOARD */
+.pulse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1150px) { .pulse-grid { grid-template-columns: 1fr; } }
+
+.pulse-col {
+  padding: 13px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 580px;
+}
+.col-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.col-title { font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.col-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.col-cnt {
+  padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; font-family: 'JetBrains Mono', monospace;
+}
+.col-coil .col-title { color: #67e8f9; }
+.col-coil .col-cnt { background: rgba(34,211,238,0.14); color: #67e8f9; border: 1px solid rgba(34,211,238,0.34); }
+.col-ign .col-title { color: #34d399; }
+.col-ign .col-cnt { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.40); }
+.col-exp .col-title { color: #fda4af; }
+.col-exp .col-cnt { background: rgba(244,63,94,0.14); color: #fda4af; border: 1px solid rgba(251,113,133,0.34); }
+
+/* FLOATING LIQUID-GLASS BUBBLE TICKER CARDS (EACH ROW IS ITS OWN ELEVATED CARD!) */
+.bcard {
+  position: relative; cursor: pointer;
+  padding: 12px 13px; border-radius: 16px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.072) 0%, rgba(11,17,30,0.72) 60%, rgba(7,11,20,0.82) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255,255,255,0.095);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.45), 0 10px 26px rgba(0,0,0,0.42);
+  transition: transform 0.2s cubic-bezier(.2,.8,.2,1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.bcard:hover {
+  transform: translateY(-3px) scale(1.008);
+  border-color: rgba(255,255,255,0.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 36px rgba(0,0,0,0.58), 0 0 24px rgba(52,211,153,0.12);
+}
+.col-coil .bcard:hover { border-color: rgba(34,211,238,0.48); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 16px 34px rgba(0,0,0,0.55), 0 0 24px rgba(34,211,238,0.18); }
+.col-ign .bcard:hover  { border-color: rgba(52,211,153,0.54); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 16px 34px rgba(0,0,0,0.55), 0 0 26px rgba(16,185,129,0.22); }
+.col-exp .bcard:hover  { border-color: rgba(251,113,133,0.48); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 16px 34px rgba(0,0,0,0.55), 0 0 24px rgba(244,63,94,0.18); }
+
+.bcard.is-live-pos {
+  background: linear-gradient(145deg, rgba(16,185,129,0.18) 0%, rgba(10,18,30,0.82) 70%);
+  border-color: rgba(52,211,153,0.55);
+  box-shadow: inset 0 1px 0 rgba(167,243,208,0.28), 0 12px 32px rgba(16,185,129,0.18);
+}
+.bcard.is-winner {
+  background: linear-gradient(145deg, rgba(168,85,247,0.15) 0%, rgba(12,16,30,0.80) 70%);
+  border-color: rgba(192,132,252,0.42);
+}
+
+.bc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bc-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.av {
+  width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 10px; color: #fff; font-family: 'JetBrains Mono', monospace;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 4px 12px rgba(0,0,0,0.4);
+}
+.bc-name { font-weight: 800; font-size: 13px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-meta { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.dex-pill { background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 5px; color: #cbd5e1; font-size: 9.5px; }
+
+.bc-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.055); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+.flow-track { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 7px; display: flex; }
+.flow-b { background: linear-gradient(90deg, #10b981, #34d399); height: 100%; }
+.flow-s { background: linear-gradient(90deg, #f43f5e, #fb7185); height: 100%; }
+
+.bc-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2.5px 8px; border-radius: 999px; font-size: 9.8px; font-weight: 800;
+  letter-spacing: 0.03em; font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+}
+.b-g { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.38); }
+.b-c { background: rgba(34,211,238,0.15); color: #67e8f9; border: 1px solid rgba(34,211,238,0.38); }
+.b-p { background: rgba(168,85,247,0.18); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.40); }
+.b-y { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(251,191,36,0.38); }
+.b-r { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.38); }
+.b-m { background: rgba(232,121,249,0.20); color: #f5d0fe; border: 1px solid rgba(232,121,249,0.48); }
+.b-d { background: rgba(148,163,184,0.10); color: #94a3b8; border: 1px solid rgba(148,163,184,0.22); }
+
+/* FLOATING X-RAY MODAL COCKPIT (REAL TRADINGVIEW + LIVE MAINNET SWAPS + MEV TOPOLOGY) */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(2, 4, 10, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.modal-backdrop.open { display: flex; }
+.xray-modal {
+  width: 100%; max-width: 1460px; max-height: 92vh; overflow-y: auto;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(16,24,42,0.86) 0%, rgba(6,10,19,0.92) 100%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 32px 90px rgba(0,0,0,0.82);
+  display: flex; flex-direction: column;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.modal-body { display: grid; grid-template-columns: 58% 42%; gap: 16px; padding: 16px 20px 20px; }
+@media (max-width: 1120px) { .modal-body { grid-template-columns: 1fr; } }
+
+.tv-wrap {
+  position: relative; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(4, 7, 14, 0.90);
+}
+.tv-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 9px 13px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 10.5px; font-family: 'JetBrains Mono', monospace;
+}
+#tvChart { width: 100%; height: 340px; }
+
+/* 4-STEP EXECUTION REPLAY CARD */
+.replay-card {
+  margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.14), rgba(10,14,28,0.82));
+  border: 1px solid rgba(192,132,252,0.36);
+}
+.replay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+@media (max-width: 820px) { .replay-grid { grid-template-columns: repeat(2, 1fr); } }
+.rstep { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 8px 10px; }
+.rstep .k { font-size: 9px; color: #c084fc; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 3px; }
+.rstep .v { font-size: 11.5px; font-weight: 800; color: #f8fafc; }
+.rstep .s { font-size: 9.8px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+/* LIVE MAINNET SWAP TAPE */
+.tape-box {
+  margin-top: 12px; border-radius: 14px; border: 1px solid var(--bd);
+  background: rgba(5, 9, 17, 0.72); overflow: hidden;
+}
+.tape-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 10px; font-weight: 800; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace;
+}
+.tape-scroll { max-height: 175px; overflow-y: auto; }
+.swap-row {
+  display: grid; grid-template-columns: 58px 54px 72px 1fr 78px 54px; gap: 6px; align-items: center;
+  padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.035);
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+}
+.swap-row:hover { background: rgba(255,255,255,0.04); }
+
+/* RIGHT X-RAY COLUMN */
+.verdict-box { padding: 11px 13px; border-radius: 13px; border: 1px solid var(--bd); margin-bottom: 11px; }
+.topo-stage {
+  border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+  background: radial-gradient(ellipse at 50% 45%, rgba(16,185,129,0.09), rgba(4,7,14,0.92) 72%);
+  padding: 8px;
+}
+.subtabs { display: flex; gap: 6px; margin-top: 11px; margin-bottom: 8px; flex-wrap: wrap; }
+.stab {
+  border: 1px solid var(--bd); background: rgba(255,255,255,0.03); color: var(--muted);
+  padding: 4px 10px; border-radius: 8px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.stab.active { background: rgba(16,185,129,0.16); color: #a7f3d0; border-color: rgba(52,211,153,0.44); }
+.spane { display: none; }
+.spane.active { display: block; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 6px 8px; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--bd); }
+td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 11px; }
+tr.rclick { cursor: pointer; }
+tr.rclick:hover { background: rgba(255,255,255,0.05); }
+
+pre.sdk {
+  background: rgba(3, 6, 12, 0.88); border: 1px solid var(--bd); border-radius: 11px;
+  padding: 10px; font-size: 10.5px; color: #a5f3fc; overflow-x: auto; max-height: 210px;
+  font-family: 'JetBrains Mono', monospace; line-height: 1.45;
+}
+
+/* DRAWERS (HISTORY / SPECIES PROOF / WATCHLIST) */
+.drawer-modal {
+  width: 100%; max-width: 980px; max-height: 84vh; overflow-y: auto; padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(16,24,42,0.90) 0%, rgba(7,11,20,0.95) 100%);
+  backdrop-filter: blur(30px); border: 1px solid var(--bd-hi);
+  box-shadow: 0 28px 80px rgba(0,0,0,0.8);
+}
+.mini-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 11px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 6px;
+}
+.mini-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(52,211,153,0.35); }
+
+.footer-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 4px 0; border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 10px; letter-spacing: 0.10em; color: #64748b; text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+#toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 120;
+  padding: 10px 16px; border-radius: 12px;
+  background: rgba(10, 18, 32, 0.94); backdrop-filter: blur(20px);
+  border: 1px solid rgba(52,211,153,0.52); color: #ecfdf5;
+  font-size: 11.5px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s ease;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+select { background: #0f172a; color: #f8fafc; border: 1px solid var(--bd-hi); padding: 4px 8px; border-radius: 7px; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+</style>
+
+<style id="huntr-sharp-v2">
+  .topbar, .hero-ribbon, .stat-pill, .bcard, .modal, .chart-wrap,
+  .replay-bar, .tv-card, .topo-card, .sub-card, .drawer {
+    border-radius: 2px !important;
+  }
+  .btn, .seg, .search-in, .chip, .col-cnt, .badge, .dex-pill,
+  .replay-chip, .stab, .av {
+    border-radius: 2px !important;
+  }
+  .flow-track { border-radius: 0 !important; height: 3px !important; }
+  .bcard {
+    border-left: 2px solid rgba(148,163,184,0.28) !important;
+    transition: border-color .15s, background .15s !important;
+  }
+  .col-coil .bcard { border-left-color: #22d3ee !important; }
+  .col-ign  .bcard { border-left-color: #10b981 !important; }
+  .col-exp  .bcard { border-left-color: #f43f5e !important; }
+  .av {
+    position: relative; overflow: visible !important;
+    background: #0b1220 !important;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .tok-img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block; border-radius: 1px;
+  }
+  .av-dex-dot {
+    position: absolute; right: -4px; bottom: -4px;
+    width: 15px; height: 15px; background: #070c16;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dex-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .zm-btn {
+    margin-left: 8px; padding: 1px 6px; font-size: 9px;
+    background: rgba(255,255,255,0.08); color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.18); cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .zm-btn:hover { background: rgba(52,211,153,0.22); border-color: #34d399; }
+
+  .cp-box {
+    background: rgba(8,14,26,0.92);
+    border: 1px solid rgba(52,211,153,0.32);
+    border-left: 2px solid #10b981;
+    border-radius: 2px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .cp-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em;
+    color: #6ee7b7; margin-bottom: 6px; text-transform: uppercase;
+  }
+  .cp-row {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 8px;
+    align-items: center; padding: 5px 6px; margin-top: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-left: 2px solid #64748b; cursor: pointer; font-size: 10.5px;
+  }
+  .cp-row:hover { background: rgba(255,255,255,0.08); }
+  .cp-win { border-left-color: #10b981 !important; }
+  .cp-loss { border-left-color: #f43f5e !important; }
+  .cp-tag {
+    font-size: 8.5px; font-weight: 800; padding: 1px 5px;
+    border-radius: 2px; font-family: 'JetBrains Mono', monospace;
+  }
+  .cp-tag-w { background: rgba(16,185,129,0.2); color: #34d399; }
+  .cp-tag-l { background: rgba(244,63,94,0.2); color: #fb7185; }
+</style>
+</head>
+<body>
+  <!-- AMBIENT AURORA UNDER-LIGHTING -->
+  <div class="aurora">
+    <div class="glow-pool gp-1"></div>
+    <div class="glow-pool gp-2"></div>
+    <div class="glow-pool gp-3"></div>
+    <div class="glow-pool gp-4"></div>
+  </div>
+  <div class="mesh-veil"></div>
+
+  <!-- TOP GLASS HEADER -->
+  <div class="topbar glass-bar">
+    <div class="brand">
+      <div class="brand-orb"></div>
+      <div>
+        <div class="brand-title"><span>HUNTR</span><span class="dim">//</span><span>CLAW DIGITAL</span></div>
+        <div class="brand-sub mono">EXPOSING SOLANA MICROSTRUCTURE · <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" style="color:#34d399;text-decoration:none;border-bottom:1px dotted rgba(52,211,153,.5)">POWERED BY COINGECKO PRO API ↗</a></div>
+      </div>
+    </div>
+
+    <div class="top-center mono">
+      <div class="chip"><span class="live-dot"></span><span id="topSync">LIVE MAINNET · 9 DEX FEEDS</span></div>
+      <div class="chip" id="topGlob">24h Mcap --</div>
+      <div class="chip" id="topFng">F&amp;G --</div>
+    </div>
+
+    <div class="top-right">
+      <button class="btn" onclick="openDrawer('species')">🧬 192h Species Proof</button>
+      <button class="btn" onclick="openDrawer('history')" id="btnHist">🏆 Verified History</button>
+      <button class="btn btn-vio" onclick="openDrawer('flags')" id="btnFlags">⚑ Squads (0)</button>
+      <button class="btn btn-em" onclick="openDrawer('sdk')">🔌 Sniper Guardrail API</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- CO-PILOT HERO RIBBON ("HUMANS AREN'T FAST ENOUGH") -->
+    <div class="hero-ribbon">
+      <div class="hero-left">
+        <div class="hero-kicker mono"><span class="live-dot"></span> SOLANA MICROSTRUCTURE X-RAY · CLICK ANY POOL OR REPLAY TO LOOK BEHIND THE CANDLES</div>
+        <div class="hero-headline">A green candle isn't truth — expose the bot squads moving Solana's long tail before you click buy.</div>
+        <div class="hero-sub">Watch live CoinGecko pools move from silent bot coiling to green churn staircases to dump traps — or inspect HUNTR Co-Pilot's automated 1m churn-shutoff exits.</div>
+        <div class="replay-strip" id="replayStrip">
+          <span class="mut mono" style="font-size:10px">Loading live Co-Pilot replays...</span>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div class="lbl">1:1 Tape Co-Pilot (1.2% Fee)</div>
+          <div class="val pos" id="heroNet">--</div>
+          <div class="sub" id="heroSub">CoinGecko 1m Churn</div>
+        </div>
+        <div class="stat-pill">
+          <div class="lbl">Profit Factor · WR</div>
+          <div class="val cyn" id="heroPf">--</div>
+          <div class="sub" id="heroWr">Verified Live Fills</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEX & SEARCH STRIP -->
+    <div class="filter-bar">
+      <div class="seg-group" id="dexTabs">
+        <button class="seg active" onclick="setDex('all',this)">All Solana</button>
+        <button class="seg" onclick="setDex('meteora',this)">Meteora</button>
+        <button class="seg" onclick="setDex('pump',this)">PumpSwap</button>
+        <button class="seg" onclick="setDex('raydium',this)">Raydium</button>
+        <button class="seg" onclick="setDex('launchpads',this)">Launchpads</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="majorsBtn" class="seg active" onclick="toggleMajors()">Hide Majors: ON</button>
+        <input id="searchBox" class="search-in" placeholder="Filter token, DEX, species..." oninput="renderBoard()">
+      </div>
+    </div>
+
+    <!-- 3-COLUMN LIQUID-GLASS BUBBLE PULSE BOARD -->
+    <div class="pulse-grid">
+      <!-- COLUMN 1: COILING / STEALTH MEV -->
+      <div class="glass-shell pulse-col col-coil">
+        <div class="col-head">
+          <div>
+            <div class="col-title">🔵 COILING · STEALTH MEV</div>
+            <div class="col-sub">Multi-wallet MEV loading &amp; retail swarms before breakout</div>
+          </div>
+          <span class="col-cnt" id="cntCoil">0 LIVE</span>
+        </div>
+        <div id="colCoil" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- COLUMN 2: IGNITION / LIVE SIDECAR -->
+      <div class="glass-shell pulse-col col-ign">
+        <div class="col-head">
+          <div>
+            <div class="col-title">⚡ IGNITION · RIDE SIDECAR</div>
+            <div class="col-sub">Active green staircases &amp; live Co-Pilot positions riding 1m churn</div>
+          </div>
+          <span class="col-cnt" id="cntIgn">0 LIVE</span>
+        </div>
+        <div id="colIgn" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- COLUMN 3: EXPOSED / DUMP TRAPS & FAKE WASH -->
+      <div class="glass-shell pulse-col col-exp">
+        <div class="col-head">
+          <div>
+            <div class="col-title">🎯 EXPOSED · DUMP &amp; FAKE WASH</div>
+            <div class="col-sub">Bots unloading into retail, $2 bump-wash traps &amp; churn-shutoff exits</div>
+          </div>
+          <span class="col-cnt" id="cntExp">0 LIVE</span>
+        </div>
+        <div id="colExp" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+
+    <div class="footer-strip">
+      <span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" style="color:#34d399;text-decoration:none">POWERED BY COINGECKO PRO API ↗</a> · /ONCHAIN/POOLS · /TRADES · /OHLCV/MINUTE · /WALLETS/PNL · /GLOBAL · /DERIVATIVES</span>
+      <span>192.3H VERIFIED TAPE · 22,204 POOLS · CLAW DIGITAL</span>
+    </div>
+  </div>
+
+  <!-- FLOATING X-RAY MODAL (TRADINGVIEW + CHURN START/STOP + LIVE MAINNET SWAPS + MEV TOPOLOGY) -->
+  <div class="modal-backdrop" id="xrayBackdrop" onclick="if(event.target===this)closeXray()">
+    <div class="xray-modal">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="live-dot"></span>
+          <b id="mxTitle" style="font-size:15px;letter-spacing:0.04em">POOL X-RAY</b>
+          <span id="mxMeta" class="mono mut" style="font-size:11px"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-vio" onclick="flagSquadFromXray()">⚑ Flag MEV Squad</button>
+          <a id="mxBuyBtn" class="btn btn-em" href="#" target="_blank">⚡ BUY ON JUPITER ↗</a>
+          <button class="btn" onclick="closeXray()">✕ Close (ESC)</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- LEFT: REAL TRADINGVIEW LIGHTWEIGHT CHART + REPLAY + LIVE MAINNET SWAPS -->
+        <div>
+          <div class="tv-wrap">
+            <div class="tv-bar">
+              <span id="tvHeader" class="cyn">COINGECKO PRO 1M CANDLES · LOADING...</span>
+              <span id="tvChurnStats" class="mut">⚡ CHURN ON / 🛑 CHURN OFF MARKERS</span>
+            </div>
+            <div id="tvChart"></div>
+          </div>
+
+          <div id="mxReplay"></div>
+
+          <div class="tape-box">
+            <div class="tape-head">
+              <span class="pos"><span class="live-dot" style="display:inline-block;margin-right:6px"></span>LIVE SOLANA MAINNET SWAPS (COINGECKO /TRADES · CLICK TX TO VERIFY ON SOLSCAN)</span>
+              <span id="tapeCnt" class="mut">-- swaps</span>
+            </div>
+            <div id="swapTape" class="tape-scroll">
+              <div class="mut mono" style="padding:14px">Hydrating live mainnet trades...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: MATRIX VERDICT + VISIBLE MEV CLUSTER TOPOLOGY + MACHINES / WALLET DOSSIER / SDK -->
+        <div>
+          <div id="mxVerdict" class="verdict-box mono"></div>
+
+          <div class="topo-stage" id="mxTopo">
+            <div class="mut mono" style="padding:40px 10px;text-align:center">Synthesizing 300-tx MEV cluster topology...</div>
+          </div>
+
+          <div class="subtabs">
+            <button class="stab active" data-st="machines" onclick="setSubTab('machines')">🤖 Machines &amp; Clips</button>
+            <button class="stab" data-st="dossier" onclick="setSubTab('dossier')">🔍 Wallet Dossier</button>
+            <button class="stab" data-st="sdk" onclick="setSubTab('sdk')">🔌 /api/guard JSON</button>
+          </div>
+
+          <div id="sp-machines" class="spane active">
+            <div id="mxClips" style="margin-bottom:8px"></div>
+            <div id="mxRoster" style="max-height:210px;overflow-y:auto"></div>
+          </div>
+
+          <div id="sp-dossier" class="spane">
+            <div id="mxDosBody" class="mono mut" style="padding:12px;background:rgba(255,255,255,0.025);border:1px solid var(--bd);border-radius:11px">
+              Click any wallet bubble in the topology map or any swap row to pull live CoinGecko /wallets/pnl + SOL Master Funder.
+            </div>
+          </div>
+
+          <div id="sp-sdk" class="spane">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <span class="amb mono" style="font-size:10px;font-weight:700">1-LINE GUARDRAIL FOR SNIPER BUILDERS</span>
+              <button class="btn btn-em" onclick="copySdk()" style="padding:3px 9px;font-size:10px">📋 Copy Snippet</button>
+            </div>
+            <pre id="mxGuardPre" class="sdk"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECONDARY DRAWER MODAL (HISTORY / 192H SPECIES PROOF / WATCHLIST) -->
+  <div class="modal-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)">
+        <b id="drawerTitle" style="font-size:14px;letter-spacing:0.06em">DETAILS</b>
+        <button class="btn" onclick="closeDrawer()">✕ Close</button>
+      </div>
+      <div id="drawerBody" class="mono"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+let currentDex = "all";
+let hideMajors = true;
+let payload = null;
+let copilotData = null;
+let lastXray = null;
+let activePool = "";
+let activeTrade = null;
+let tvChart = null;
+
+const fmtUsd = n => {
+  const v = Number(n || 0);
+  if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+  if (Math.abs(v) >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K";
+  return "$" + Math.round(v);
+};
+const fmtSignUsd = n => (Number(n || 0) >= 0 ? "+" : "-") + fmtUsd(Math.abs(Number(n || 0)));
+const fmtPx = p => {
+  const v = Number(p || 0);
+  if (!v) return "$0";
+  if (v >= 1) return "$" + v.toFixed(3);
+  if (v >= 0.01) return "$" + v.toFixed(4);
+  if (v >= 0.0001) return "$" + v.toFixed(6);
+  return "$" + v.toExponential(2);
+};
+const agoStr = ts => {
+  if (!ts) return "now";
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + "s ago";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  return Math.floor(s / 3600) + "h ago";
+};
+const avGrad = s => {
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return `linear-gradient(135deg, hsl(${h},74%,45%), hsl(${(h+52)%360},78%,30%))`;
+};
+const nodeCol = tag => {
+  if (tag === "ATOMIC_MEV") return "#a855f7";
+  if (tag === "DEC_CLUSTER") return "#22d3ee";
+  if (tag === "CHURN_MM") return "#38bdf8";
+  if (tag === "TRANSFER_FED") return "#f59e0b";
+  if (tag === "ORGANIC_HOLDER" || tag === "ORGANIC") return "#10b981";
+  return "#e879f9";
+};
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeXray(); closeDrawer(); }
+});
+
+function dexSvg(dex, sz = 11) {
+  const d = String(dex || "").toLowerCase();
+  if (d.includes("pump")) return `<svg width="${sz}" height="${sz}" viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="6" rx="3" fill="#22c55e" stroke="#fff" stroke-width="1.1"/><rect x="8" y="5" width="6" height="6" rx="2.5" fill="#fff"/></svg>`;
+  if (d.includes("meteora")) return `<svg width="${sz}" height="${sz}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#f97316" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="#a855f7"/><path d="M2 14L6 10" stroke="#fb923c" stroke-width="1.6"/></svg>`;
+  if (d.includes("raydium")) return `<svg width="${sz}" height="${sz}" viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="none" stroke="#38bdf8" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="#818cf8"/></svg>`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#34d399" stroke-width="1.5"/><path d="M5 10L8 5L11 10" stroke="#34d399" stroke-width="1.4" fill="none"/></svg>`;
+}
+
+function classifySpecies(p) {
+  const liq = Number(p.liq || 0), vol = Number(p.vol1h || 0), tx = (p.buys || 0) + (p.sells || 0);
+  const vl = liq > 0 ? vol / liq : 0;
+  const avgTx = tx > 0 ? vol / tx : 0;
+  const buyPct = tx > 0 ? (p.buys / tx) * 100 : 50;
+  const w = Number(p.washRatio || 0);
+  if (p.hunterMode === "DUMP_TRAP" || p.hunterMode === "BOTH_DRAINING" || p.hunterMode === "LP_PULL_RUG")
+    return { id: "DUMP_TRAP", lbl: "DUMP TRAP · BOTS SELLING", tip: "Bot wallets are actively dumping into buyers or draining liquidity", cls: "b-r", col: "exp" };
+  if (p.hunterMode === "WASH_ONLY" || (avgTx > 0 && avgTx < 10 && w >= 1.8) || (w > 3.0 && avgTx > 0 && avgTx < 15))
+    return { id: "MICRO_BUMP", lbl: "FAKE WASH · $2 SPAM", tip: "Tiny automated bump-wash trades faking trending volume", cls: "b-y", col: "exp" };
+  if (p.hunterMode === "FLYWHEEL_MODE")
+    return { id: "FLYWHEEL", lbl: "STAIRCASE · BOTS + BUYERS", tip: "Bot market makers AND real retail buyers both pushing net positive", cls: "b-g", col: "ign" };
+  if (w > 0 && w <= 2.5 && avgTx >= 60 && vl < 1.5 && liq >= 4000 && liq < 80000)
+    return { id: "STEALTH_MEV", lbl: "STEALTH LOAD · QUIET BUY", tip: "Larger clean orders accumulating quietly before breakout", cls: "b-g", col: "coil" };
+  if (p.hunterMode === "BOT_ABSORBING")
+    return { id: "ABSORBING", lbl: "BOT COILING · LOADING", tip: "Bot wallets quietly buying supply while chart rests", cls: "b-c", col: "coil" };
+  if (w > 0 && w <= 3.0 && avgTx > 0 && avgTx < 15 && buyPct >= 56 && vl >= 0.7 && liq < 80000)
+    return { id: "RETAIL_SWARM", lbl: "RETAIL SWARM · ORGANIC", tip: "Many unlinked small real wallets buying together", cls: "b-c", col: "coil" };
+  if (avgTx >= 35 && buyPct >= 56 && vl >= 1.0 && liq < 80000)
+    return { id: "MEV_STAIR", lbl: "GREEN STAIRCASE · ACTIVE", tip: "Sustained upward churn wave with healthy trade sizes", cls: "b-p", col: "ign" };
+  if (liq >= 80000)
+    return { id: "HEAVY_LP", lbl: "DEEP LP · SLOWER MOVER", tip: "High liquidity pool — less explosive long-tail upside", cls: "b-d", col: "exp" };
+  if (buyPct >= 55 && vl >= 0.6)
+    return { id: "IGNITE", lbl: "ACTIVE MOMENTUM", tip: "Strong buy-side volume vs pool liquidity", cls: "b-g", col: "ign" };
+  return { id: "COIL", lbl: "WATCHING · BASELINE", tip: "Monitoring swap tape for bot cluster ignition", cls: "b-d", col: "coil" };
+}
+function miniSpark(pts, chg) {
+  if (!pts || pts.length < 2) return "";
+  const min = Math.min(...pts), max = Math.max(...pts), rng = max - min || 1;
+  const W = 68, H = 22;
+  const c = pts.map((v, i) => [+(i / (pts.length - 1) * W).toFixed(1), +(H - 2 - ((v - min) / rng) * (H - 4)).toFixed(1)]);
+  const d = c.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join(" ");
+  const col = chg >= 0 ? "#34d399" : "#fb7185";
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+}
+
+function setDex(g, btn) {
+  currentDex = g;
+  document.querySelectorAll("#dexTabs .seg").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  fetchData();
+}
+function toggleMajors() {
+  hideMajors = !hideMajors;
+  const b = document.getElementById("majorsBtn");
+  b.classList.toggle("active", hideMajors);
+  b.textContent = "Hide Majors: " + (hideMajors ? "ON" : "OFF");
+  renderBoard();
+}
+function setSubTab(name) {
+  document.querySelectorAll(".stab").forEach(b => b.classList.toggle("active", b.dataset.st === name));
+  document.querySelectorAll(".spane").forEach(p => p.classList.toggle("active", p.id === "sp-" + name));
+}
+function closeXray() { document.getElementById("xrayBackdrop").classList.remove("open"); }
+function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+
+function buildBubbleCard(p, opts = {}) {
+  const sp = p._sp || classifySpecies(p);
+  const sym = String(p.name || "TOK").split("/")[0].trim().slice(0, 3).toUpperCase();
+  const tx = (p.buys || 0) + (p.sells || 0);
+  const avgTx = tx > 0 ? Math.round((p.vol1h || 0) / tx) : (p.avgTx || 0);
+  const buyPct = tx > 0 ? Math.round((p.buys / tx) * 100) : (p.buyPct || 50);
+  const safeName = String(p.name || "").replace(/['"]/g, "");
+  const livePos = opts.livePos || null;
+  const winClose = opts.winClose || null;
+
+  let rightTop = "";
+  if (livePos) {
+    const cd = livePos.candle;
+    const gTxt = cd ? (cd.g > 0 ? `🟢 ${cd.g}G` : `🔴 ${cd.r}R`) : "1M LIVE";
+    rightTop = `<div style="text-align:right"><div class="mono ${livePos.lastPct>=0?'pos':'neg'}" style="font-size:13.5px;font-weight:800">${livePos.lastPct>=0?'+':''}${livePos.lastPct}%</div><div class="mono mut" style="font-size:9.5px">${gTxt} · pk +${livePos.peakPct}%</div></div>`;
+  } else if (winClose) {
+    rightTop = `<div style="text-align:right"><div class="mono pos" style="font-size:13.5px;font-weight:800">+${winClose.netPct}% NET</div><div class="mono mut" style="font-size:9.5px">pk +${winClose.peakPct}% · ${winClose.holdSec}s</div></div>`;
+  } else {
+    rightTop = `<div style="text-align:right">${miniSpark(p.spark, p.chg1h)}<div class="mono ${(p.chg1h||0)>=0?'pos':'neg'}" style="font-size:10px;font-weight:700">${(p.chg1h||0)>=0?'+':''}${Number(p.chg1h||0).toFixed(1)}% 1h</div></div>`;
+  }
+
+  const midLeft = livePos
+    ? `<span class="pos">CO-PILOT LIVE</span> · LP ${fmtUsd(livePos.liq || p.liq)}`
+    : winClose
+      ? `<span style="color:#e9d5ff">CHURN-SHUTOFF EXIT</span> · ${winClose.reason}`
+      : (p.botNetUsd !== null && p.botNetUsd !== undefined
+          ? `<span title="Net automated bot wallet flow vs unlinked retail trader flow">Bots <span class="${p.botNetUsd>=0?'pos':'neg'}">${fmtSignUsd(p.botNetUsd)}</span> · Retail <span class="${p.orgNetUsd>=0?'pos':'neg'}">${fmtSignUsd(p.orgNetUsd)}</span></span>`
+          : `LP <b>${fmtUsd(p.liq)}</b> · Vol <b>${fmtUsd(p.vol1h)}</b>`);
+
+  const midRight = livePos
+    ? (livePos.armedTrail ? '<span class="amb">🔒 TRAIL ARMED</span>' : `Vol/LP ${livePos.volToLiq||"-"}x`)
+    : winClose
+      ? `<span>Click to Replay ↗</span>`
+      : `<span>${fmtUsd(p.liq)} · <b>$${avgTx}/tx</b></span>`;
+
+  const clickAttr = livePos
+    ? `openXray('${livePos.poolAddr}','${safeName}', { kind:'open', idx:${opts.idx} })`
+    : winClose
+      ? `openXray('${winClose.poolAddr}','${safeName}', { kind:'closed', idx:${opts.idx} })`
+      : `openXray('${p.addr}','${safeName}', null)`;
+
+  const extraCls = livePos ? "is-live-pos" : winClose ? "is-winner" : "";
+  const clipChip = p.topClip ? `<span class="badge b-c" title="Repeated identical order size across wallets — automated bot script signature">Clip ${p.topClip}</span>` : (p.atomicBots ? `<span class="badge b-p" title="Atomic MEV bot wallets detected in recent pool swaps">${p.atomicBots} MEV</span>` : "");
+  const buyHref = `https://jup.ag/swap/SOL-${p.baseTok || p.addr || livePos?.baseTok || winClose?.baseTok || ""}`;
+
+  return `<div class="bcard ${extraCls}" onclick="${clickAttr}">
+    <div class="bc-top">
+      <div class="bc-id">
+        <div class="av">${p.imgUrl ? `<img class="tok-img" src="${p.imgUrl}" alt="${sym}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center">${dexSvg(p.dex, 18)}</span>` : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center">${dexSvg(p.dex, 18)}</span>`}<span class="av-dex-dot" title="${p.dex||'solana'}">${dexSvg(p.dex, 10)}</span></div>
+        <div style="min-width:0">
+          <div class="bc-name">${p.name}</div>
+          <div class="bc-meta"><span class="dex-pill">${dexSvg(p.dex, 10)} ${p.dex || 'solana'}</span><span>${p.ageLabel || (livePos ? 'RIDING' : winClose ? agoStr(winClose.ts) : '')}</span></div>
+        </div>
+      </div>
+      ${rightTop}
+    </div>
+    <div class="bc-mid"><span>${midLeft}</span><span>${midRight}</span></div>
+    <div class="flow-track"><div class="flow-b" style="width:${buyPct}%"></div><div class="flow-s" style="width:${100-buyPct}%"></div></div>
+    <div class="bc-bot">
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <span class="badge ${livePos?'b-g':winClose?'b-p':sp.cls}" title="${sp.tip||''}">${livePos ? '⚡ SIDECAR LIVE' : winClose ? '🏆 VERIFIED WIN' : sp.lbl}</span>
+        ${clipChip}
+      </div>
+      ${winClose
+        ? '<span class="btn btn-vio" style="padding:3px 9px;font-size:10px">🎬 REPLAY ↗</span>'
+        : (opts.isExposed
+            ? '<span class="btn" style="padding:3px 9px;font-size:10px">🔍 INSPECT</span>'
+            : `<a class="btn btn-em" style="padding:3px 9px;font-size:10px" href="${buyHref}" target="_blank" onclick="event.stopPropagation()">⚡ BUY</a>`)}
+    </div>
+  </div>`;
+}
+
+const EXTRA_MAJORS = new Set(["BTC","WBTC","CBBTC","TBTC","ETH","WETH","METH","SOL","WSOL","USDC","USDT","USDS","USD1","USDG","PYUSD","EURC","CASH","JLP","MSOL","JITOSOL","JUPSOL","BSOL","INF","WXMR","XMR","PAXG","XAUT"]);
+function isStrictMajor(p) {
+  if (p.isMajor) return true;
+  if ((p.liq || 0) >= 250000) return true; // Keep board focused on true long-tail (<$250K LP) when Hide Majors is ON
+  const parts = String(p.name || "").split("/").map(s => s.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  if (parts.length >= 2 && EXTRA_MAJORS.has(parts[0])) return true;
+  return false;
+}
+
+function renderBoard() {
+  if (!payload) return;
+  const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+  const openAddrs = new Set((copilotData?.open || []).map(o => o.poolAddr));
+  const topWinIdx = (copilotData?.closed || []).findIndex(c => c.netPct >= 15);
+  const topWinAddr = topWinIdx >= 0 ? copilotData.closed[topWinIdx].poolAddr : null;
+
+  const pools = (payload.matrix?.pools || [])
+    .filter(p => (!hideMajors || !isStrictMajor(p)) && (p.liq || 0) >= 1500)
+    .map(p => ({ ...p, _sp: classifySpecies(p) }))
+    .filter(p => !q || p.name.toLowerCase().includes(q) || p.dex.toLowerCase().includes(q) || p._sp.lbl.toLowerCase().includes(q));
+
+  // Strict cross-column dedup: active Co-Pilot live trades ONLY appear in Col 2 (IGNITION)
+  const coils = pools.filter(p => p._sp.col === "coil" && !openAddrs.has(p.addr))
+    .sort((a, b) => (b._sp.id === "STEALTH_MEV" ? 300 : 0) - (a._sp.id === "STEALTH_MEV" ? 300 : 0) || b.churnHeat - a.churnHeat);
+  const igns  = pools.filter(p => p._sp.col === "ign" && !openAddrs.has(p.addr))
+    .sort((a, b) => b.churnHeat - a.churnHeat || b.vol1h - a.vol1h);
+  const exps  = pools.filter(p => p._sp.col === "exp" && !openAddrs.has(p.addr) && p.addr !== topWinAddr)
+    .sort((a, b) => (b._sp.id === "DUMP_TRAP" ? 200 : b._sp.id === "MICRO_BUMP" ? 100 : 0) - (a._sp.id === "DUMP_TRAP" ? 200 : a._sp.id === "MICRO_BUMP" ? 100 : 0) || b.churnHeat - a.churnHeat);
+
+  // Pin live Co-Pilot open trades + honest recent Win/Loss ledger to top of Col 2
+  const openCards = (copilotData?.open || []).map((o, i) => buildBubbleCard({ ...o, addr: o.poolAddr }, { livePos: o, idx: i }));
+  const recent = (copilotData?.closed || []).slice(0, 4);
+  const armedCnt = (copilotData?.armed || []).length;
+  const stTxt = openCards.length
+    ? `${openCards.length} LIVE POSITION${openCards.length>1?"S":""} OPEN`
+    : `SCANNING LIVE TAPE · ${armedCnt} COIL${armedCnt===1?"":"S"} ARMED`;
+  const ledgerRows = recent.map((c, idx) => {
+    const win = Number(c.netPct || 0) > 0;
+    const sn = String(c.name || "").replace(/['"]/g, "");
+    const pctStr = (win ? "+" : "") + Number(c.netPct || 0).toFixed(2) + "%";
+    const why = String(c.reason || "").split("(")[0].replace(/^G[12]_/, "");
+    return `<div class="cp-row ${win?"cp-win":"cp-loss"}" onclick="openXray('${c.poolAddr}','${sn}',{kind:'closed',idx:${idx}})">` +
+      `<div style="min-width:0"><b style="color:#f8fafc">${c.name}</b> <span class="mut mono" style="font-size:9px">pk +${c.peakPct||0}% · ${c.holdSec||0}s · ${why}</span></div>` +
+      `<span class="cp-tag ${win?"cp-tag-w":"cp-tag-l"}">${win?"WIN":"LOSS"} ${pctStr}</span>` +
+      `<span class="cyn mono" style="font-size:9px">REPLAY ↗</span>` +
+    `</div>`;
+  }).join("");
+  const cpBox = `<div class="cp-box"><div class="cp-hdr"><span>⚡ CO-PILOT TAPE LEDGER · ${stTxt}</span><span class="mut mono" style="cursor:pointer" onclick="openDrawer('history')">ALL ${copilotData?.stats?.n||0} ↗</span></div>${ledgerRows || '<div class="mut mono" style="font-size:10px">Waiting for first live fill...</div>'}</div>`;
+  const ignPoolCards = igns.slice(0, Math.max(2, 6 - openCards.length)).map(p => buildBubbleCard(p));
+  const expPoolCards = exps.slice(0, 7).map(p => buildBubbleCard(p, { isExposed: true }));
+
+  document.getElementById("cntCoil").textContent = `${Math.min(7, coils.length)} / ${coils.length} LIVE`;
+  document.getElementById("cntIgn").textContent  = `${openCards.length} OPEN · ${ignPoolCards.length} HOT`;
+  document.getElementById("cntExp").textContent  = `${expPoolCards.length} EXPOSED`;
+
+  document.getElementById("colCoil").innerHTML = coils.slice(0, 7).map(p => buildBubbleCard(p)).join("") || '<div class="mut mono" style="padding:20px;text-align:center">Scanning for Stealth MEV coils...</div>';
+  document.getElementById("colIgn").innerHTML  = cpBox + [...openCards, ...ignPoolCards].join("") || '<div class="mut mono" style="padding:20px;text-align:center">Watching for green 1m staircase ignition...</div>';
+  document.getElementById("colExp").innerHTML  = expPoolCards.join("") || '<div class="mut mono" style="padding:20px;text-align:center">No active dump traps on board.</div>';
+}
+
+function renderTop(mx, cp) {
+  const m = mx.macro || {}, mat = mx.matrix || {}, fl = mx.flags || { wallets: {}, clips: {} };
+  const flagCnt = Object.keys(fl.wallets || {}).length + Object.keys(fl.clips || {}).length;
+  document.getElementById("btnFlags").textContent = `⚑ Squads (${flagCnt})`;
+  document.getElementById("topSync").textContent = `LIVE MAINNET · ${mat.tapeSizeMB || 135}MB · ${(mat.updatedAt || "").slice(11, 19)} UTC`;
+  document.getElementById("topGlob").innerHTML = `24h Mcap <b class="${(m.mcapChg24h||0)>=0?'pos':'neg'}">${(m.mcapChg24h||0)>=0?'+':''}${m.mcapChg24h||0}%</b>`;
+  document.getElementById("topFng").innerHTML = `F&amp;G <b class="${(m.fngVal||50)<=25?'neg':'pos'}">${m.fngVal??"--"}</b>`;
+
+  if (!cp) return;
+  const st = cp.stats || {};
+  const openSum = (cp.open || []).reduce((s, o) => s + Number(o.lastPct || 0), 0);
+  document.getElementById("heroNet").textContent = `${(st.netPct||0)>=0?'+':''}${st.netPct||0}%`;
+  document.getElementById("heroSub").textContent = cp.open?.length ? `LIVE OPEN: ${openSum>=0?'+':''}${openSum.toFixed(1)}%` : `CoinGecko Pro 1m Churn`;
+  document.getElementById("heroPf").textContent = `PF ${st.profitFactor || 0}`;
+  document.getElementById("heroWr").textContent = `${st.wins||0}/${st.n||0} Wins (${st.winRate||0}% WR)`;
+  document.getElementById("btnHist").textContent = `🏆 Verified History (${st.n || 0})`;
+
+  const chips = [];
+  (cp.open || []).forEach((o, i) => {
+    chips.push(`<span class="replay-chip live" onclick="openXray('${o.poolAddr}','${String(o.name).replace(/['"]/g,"")}',{kind:'open',idx:${i}})">● LIVE ${o.name} ${o.lastPct>=0?'+':''}${o.lastPct}%</span>`);
+  });
+  (cp.closed || []).filter(c => c.netPct > 5).slice(0, 5).forEach(c => {
+    const idx = cp.closed.indexOf(c);
+    chips.push(`<span class="replay-chip" onclick="openXray('${c.poolAddr}','${String(c.name).replace(/['"]/g,"")}',{kind:'closed',idx:${idx}})">🏆 ${c.name} +${c.netPct}%</span>`);
+  });
+  document.getElementById("replayStrip").innerHTML = chips.join("") || '<span class="mut mono">Scanning for live ignitions...</span>';
+}
+
+// REAL TRADINGVIEW LIGHTWEIGHT CHARTS WITH CHURN START/STOP + ENTRY/EXIT MARKERS
+function renderTvChart(d, trade) {
+  const container = document.getElementById("tvChart");
+  container.innerHTML = "";
+  if (tvChart) { try { tvChart.remove(); } catch {} tvChart = null; }
+
+  const cs = (d.candles || []).filter(c => c.ts && c.o > 0 && c.c > 0).sort((a, b) => a.ts - b.ts);
+  // Dedupe timestamps strictly ascending (required by TradingView Lightweight Charts)
+  const uniq = [];
+  for (const c of cs) { if (!uniq.length || c.ts > uniq[uniq.length - 1].ts) uniq.push(c); }
+
+  if (!window.LightweightCharts || uniq.length < 2) {
+    container.innerHTML = `<div class="mut mono" style="padding:120px 20px;text-align:center">Live CoinGecko 1m OHLCV hydrating (${uniq.length} bars)...</div>`;
+    return;
+  }
+
+  // Detect CHURN START / CHURN STOP candles automatically from volume & candle color
+  const vols = uniq.map(b => b.v || 0).sort((a, b) => a - b);
+  const medV = vols[Math.floor(vols.length * 0.5)] || 1;
+  const hotThr = Math.max(2000, medV * 2.1);
+  let churnOnBar = null, churnOffBar = null;
+  for (let i = 0; i < uniq.length; i++) {
+    const b = uniq[i];
+    if (!churnOnBar && b.v >= hotThr && b.c >= b.o) churnOnBar = b;
+    else if (churnOnBar && !churnOffBar && i > 0) {
+      const barPct = ((b.c / b.o) - 1) * 100;
+      const volDrop = uniq[i - 1].v > 0 && b.v <= uniq[i - 1].v * 0.3;
+      if (barPct <= -3.5 || volDrop) churnOffBar = b;
+    }
+  }
+
+  let gVol = 0, rVol = 0;
+  for (const b of uniq.slice(-6)) { if (b.c >= b.o) gVol += b.v || 0; else rVol += b.v || 0; }
+  const rvPct = (gVol + rVol) > 0 ? Math.round((rVol / (gVol + rVol)) * 100) : 50;
+  document.getElementById("tvHeader").textContent = `${d.poolName} · 1M COINGECKO PRO (${uniq.length} BARS) · 6M RED VOL: ${rvPct}%`;
+    document.getElementById("tvChurnStats").innerHTML =
+  '<span style="color:#22d3ee">■ G1 IMPULSE</span> · ' +
+  '<span style="color:#c084fc">■ G2 STAIRCASE</span> · ' +
+  '<span style="color:#10b981">■ BASE/ORGANIC</span> · ' +
+  '<span style="color:#fb7185">■ PULL/BLEED</span> · ' +
+  '<span style="color:#facc15">★ BUY</span>' +
+  '<button class="zm-btn" id="zmToggleBtn">FULL / ZOOM</button>';
+
+const chart = LightweightCharts.createChart(container, {
+  width: container.clientWidth || 760, height: 340,
+  layout: {
+    background: { type: "solid", color: "#050912" },
+    textColor: "#94a3b8",
+    fontFamily: "JetBrains Mono, monospace", fontSize: 10
+  },
+  grid: {
+    vertLines: { color: "rgba(255,255,255,0.04)" },
+    horzLines: { color: "rgba(255,255,255,0.04)" }
+  },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  rightPriceScale: {
+    borderColor: "rgba(255,255,255,0.08)",
+    scaleMargins: { top: 0.12, bottom: 0.24 }
+  },
+  timeScale: {
+    borderColor: "rgba(255,255,255,0.08)",
+    timeVisible: true, secondsVisible: false,
+    barSpacing: uniq.length < 15 ? 18 : 11, rightOffset: 6
+  }
+});
+tvChart = chart;
+
+const nearestBarTime = ms => {
+  const sec = Math.floor(ms / 1000);
+  let best = uniq[0].ts, diff = Infinity;
+  for (const b of uniq) {
+    const dd = Math.abs(b.ts - sec);
+    if (dd < diff) { diff = dd; best = b.ts; }
+  }
+  return diff <= 900 ? best : null;
+};
+const eMs = trade && (trade.entryTs || (trade.ts && trade.holdSec ? trade.ts - trade.holdSec * 1000 : null));
+const buyTs = eMs ? nearestBarTime(eMs) : null;
+const exitTs = (trade && trade.ts && trade.exitPrice) ? nearestBarTime(trade.ts) : null;
+
+// Real candle-by-candle wave classifier (never paints rising staircases red!)
+let ema6 = uniq[0].c, seenWave = false;
+let lastIgnTs = null, lastPullTs = null;
+const phases = uniq.map((b, i) => {
+  ema6 = b.c * (2 / 11) + ema6 * (9 / 11);
+  const p = i > 0 ? uniq[i - 1] : b;
+  const pct = ((b.c / b.o) - 1) * 100;
+  const isG = b.c >= b.o;
+  const isStep = i > 0 && isG && b.c > p.c && b.l >= p.l * 0.995;
+  const isDrop = i > 0 && !isG && b.c < p.c && b.h <= p.h * 1.005;
+  let gv = 0, rv = 0;
+  for (let j = Math.max(0, i - 3); j <= i; j++) {
+    if (uniq[j].c >= uniq[j].o) gv += uniq[j].v || 0; else rv += uniq[j].v || 0;
+  }
+  const rv4 = (gv + rv) > 0 ? (rv / (gv + rv)) * 100 : 50;
+  let ph = "BASE";
+  if (isG && ((b.v || 0) >= hotThr || pct >= 4.0)) {
+    ph = "G1"; seenWave = true;
+    if (i >= uniq.length - 70 && !lastIgnTs) lastIgnTs = b.ts;
+  } else if (b.c < ema6 * 0.992 && ((isDrop && rv4 >= 60) || pct <= -4.5 || (rv4 >= 70 && !isG))) {
+    ph = "PULL";
+    if (seenWave && i >= uniq.length - 70) {
+      if (!lastPullTs || (i > 0 && uniq[i-1].c >= ema6)) lastPullTs = b.ts;
+    }
+  } else if (seenWave && (b.c >= ema6 || isStep || (isG && rv4 < 55))) {
+    ph = "G2";
+  }
+  return ph;
+});
+
+const phaseSeries = chart.addHistogramSeries({
+  priceScaleId: "phase", lastValueVisible: false, priceLineVisible: false
+});
+phaseSeries.priceScale().applyOptions({ scaleMargins: { top: 0, bottom: 0 } });
+phaseSeries.setData(uniq.map((b, i) => {
+  const ph = phases[i];
+  let col = "rgba(16,185,129,0.05)";
+  if (ph === "G1") col = "rgba(34,211,238,0.14)";
+  else if (ph === "G2") col = "rgba(168,85,247,0.11)";
+  else if (ph === "PULL") col = "rgba(244,63,94,0.13)";
+  if (buyTs && b.ts === buyTs) col = "rgba(250,204,21,0.28)";
+  return { time: b.ts, value: 1, color: col };
+}));
+
+const samplePx = uniq[uniq.length - 1].c;
+const prec = samplePx < 0.0001 ? 8 : samplePx < 0.01 ? 6 : samplePx < 1 ? 5 : 3;
+const candleSeries = chart.addCandlestickSeries({
+  upColor: "#10b981", downColor: "#f43f5e",
+  borderUpColor: "#34d399", borderDownColor: "#fb7185",
+  wickUpColor: "#34d399", wickDownColor: "#fb7185",
+  priceFormat: {
+    type: "custom", minMove: Math.pow(10, -prec),
+    formatter: p => (p < 0 ? "" : Number(p).toFixed(prec))
+  }
+});
+candleSeries.setData(uniq.map(b => {
+  const row = { time: b.ts, open: b.o, high: b.h, low: b.l, close: b.c };
+  if (buyTs && b.ts === buyTs) {
+    row.color = "#facc15"; row.borderColor = "#ffffff"; row.wickColor = "#fef08a";
+  }
+  return row;
+}));
+
+const volSeries = chart.addHistogramSeries({
+  priceFormat: { type: "volume" }, priceScaleId: "",
+  lastValueVisible: false, priceLineVisible: false
+});
+volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+volSeries.setData(uniq.map(b => ({
+  time: b.ts, value: b.v || 0,
+  color: b.c >= b.o ? "rgba(16,185,129,0.38)" : "rgba(244,63,94,0.38)"
+})));
+
+const markers = [];
+if (lastIgnTs && (!buyTs || Math.abs(lastIgnTs - buyTs) > 120)) {
+  markers.push({ time: lastIgnTs, position: "belowBar", color: "#22d3ee", shape: "arrowUp", text: "G1 IGNITE" });
+}
+if (lastPullTs && (!exitTs || Math.abs(lastPullTs - exitTs) > 180)) {
+  markers.push({ time: lastPullTs, position: "aboveBar", color: "#fb7185", shape: "arrowDown", text: "PULL / BLEED" });
+}
+if (trade?.entryPrice) {
+  candleSeries.createPriceLine({ price: trade.entryPrice, color: "#f59e0b", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "BOT ENTRY" });
+  if (buyTs) markers.push({ time: buyTs, position: "belowBar", color: "#facc15", shape: "circle", text: "★ ENTRY" });
+}
+if (trade?.exitPrice) {
+  const win = (trade.netPct || 0) >= 0;
+  candleSeries.createPriceLine({ price: trade.exitPrice, color: win ? "#10b981" : "#f43f5e", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `EXIT ${win?"+":""}${trade.netPct}%` });
+  if (exitTs) markers.push({ time: exitTs, position: "aboveBar", color: win ? "#34d399" : "#fb7185", shape: "circle", text: `EXIT ${win?"+":""}${trade.netPct}%` });
+}
+markers.sort((a, b) => a.time - b.time);
+if (markers.length) candleSeries.setMarkers(markers);
+
+let zoomed = false;
+const applyZoom = () => {
+  if (zoomed && (buyTs || uniq.length > 45)) {
+    const bi = buyTs ? Math.max(0, uniq.findIndex(x => x.ts === buyTs)) : Math.max(0, uniq.length - 45);
+    const ei = exitTs ? Math.max(bi + 10, uniq.findIndex(x => x.ts === exitTs)) : uniq.length - 1;
+    chart.timeScale().setVisibleLogicalRange({ from: Math.max(-3, bi - 10), to: Math.min(uniq.length + 5, ei + 16) });
+  } else {
+    chart.timeScale().setVisibleLogicalRange({ from: -4, to: uniq.length + 4 });
+  }
+};
+zoomed = !!(buyTs && uniq.length > 45);
+applyZoom();
+const zBtn = document.getElementById("zmToggleBtn");
+if (zBtn) {
+  zBtn.textContent = zoomed ? "FULL POOL" : "ZOOM ACTION";
+  zBtn.onclick = () => { zoomed = !zoomed; zBtn.textContent = zoomed ? "FULL POOL" : "ZOOM ACTION"; applyZoom(); };
+}
+}
+
+function renderSwapTape(d) {
+  const trs = d.recentTrades || [];
+  document.getElementById("tapeCnt").textContent = `${trs.length} live mainnet swaps`;
+  document.getElementById("swapTape").innerHTML = trs.length
+    ? trs.map(t => {
+        const isBuy = t.kind === "buy";
+        const rCls = t.role === "ATOMIC_MEV" ? "b-p" : t.role === "DEC_CLUSTER" ? "b-c" : t.role === "MICRO_BUMP" ? "b-y" : t.role === "ORGANIC" ? "b-g" : "b-m";
+        return `<div class="swap-row">
+          <span class="mut">${agoStr(t.ts)}</span>
+          <span class="${isBuy?'pos':'neg'}" style="font-weight:800">${isBuy?'BUY':'SELL'}</span>
+          <span><b>${(t.usd > 0 && t.usd < 1) ? "&lt;$1" : fmtUsd(t.usd)}</b></span>
+          <span style="cursor:pointer" onclick="loadDossier('${t.maker}')" title="${t.role==='CHURN_MM'?'Wash-churn market maker cycling buys &amp; sells':t.role==='DEC_CLUSTER'?'Linked bot cluster firing identical decimal order sizes':t.role==='ATOMIC_MEV'?'Atomic MEV / high-revert arbitrage bot':t.role==='MICRO_BUMP'?'Tiny bump-wash wallet faking activity':'Unlinked organic trader wallet'}">${t.short}.. <span class="badge ${rCls}" style="padding:1px 5px;font-size:8.5px">${t.role}</span></span>
+          <span class="mut">${fmtPx(t.px)}</span>
+          <span>${t.txHash ? `<a class="cyn" href="https://solscan.io/tx/${t.txHash}" target="_blank" style="text-decoration:none">tx ↗</a>` : ""}</span>
+        </div>`;
+      }).join("")
+    : '<div class="mut mono" style="padding:12px">No recent swaps returned for this pool.</div>';
+}
+
+function renderTopo(d) {
+  const m = d.micro || {};
+  const W = 520, H = 250, cy = 125;
+  const hubs = (d.funderNodes || []).slice(0, 4);
+  const nodes = (d.nodes || []).slice(0, 8);
+  const hasHubs = hubs.length > 0;
+  const hubX = hasHubs ? 290 : 260;
+  const pts = new Map();
+
+  hubs.forEach((f, i) => {
+    const span = Math.max(1, hubs.length - 1);
+    pts.set(f.addr, { ...f, x: 52, y: hubs.length === 1 ? cy : Math.round(42 + (i / span) * (H - 84)), col: "#fb7185" });
+  });
+  nodes.forEach((n, i) => {
+    const ang = (i / Math.max(1, nodes.length)) * Math.PI * 2 - Math.PI / 2;
+    const rx = hasHubs ? 140 : 162, ry = 88;
+    pts.set(n.addr, { ...n, x: Math.round(Math.max(120, Math.min(W - 42, hubX + Math.cos(ang) * rx))), y: Math.round(Math.max(26, Math.min(H - 26, cy + Math.sin(ang) * ry))), col: nodeCol(n.tag) });
+  });
+
+  let svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block">
+    <ellipse cx="${hubX}" cy="${cy}" rx="${hasHubs?140:162}" ry="88" fill="none" stroke="rgba(148,163,184,0.12)" stroke-dasharray="2 4"/>
+    <text x="10" y="14" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono">MEV TOPOLOGY · ${pts.size} WALLETS · CLICK ANY BUBBLE</text>`;
+  for (const n of nodes) {
+    const p = pts.get(n.addr);
+    if (!p || (!n.tokBuys && !n.tokSells)) continue;
+    svg += `<path d="M ${p.x} ${p.y} Q ${((p.x+hubX)/2).toFixed(1)} ${(p.y+(cy-p.y)*0.35).toFixed(1)} ${hubX} ${cy}" fill="none" stroke="${n.netUsdFlow>=0?'#10b981':'#fb7185'}" stroke-width="1" stroke-opacity="0.45"/>`;
+  }
+  for (const e of (d.edges || [])) {
+    const a = pts.get(e.fromAddr), b = pts.get(e.toAddr);
+    if (!a || !b) continue;
+    svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.type==='DECIMAL_CLUSTER'?'#22d3ee':'#fb7185'}" stroke-width="1.1" opacity="0.75" ${e.type==='DECIMAL_CLUSTER'?'stroke-dasharray="3 2"':''}/>`;
+  }
+  const cleanTitle = String(d.poolName || "POOL").replace(/\s+/g, "").slice(0, 12);
+  svg += `<g transform="translate(${hubX},${cy})">
+    <rect x="-46" y="-22" width="92" height="44" rx="8" fill="#061412" stroke="#10b981" stroke-width="1.3"/>
+    <text x="0" y="-7" text-anchor="middle" fill="#f8fafc" font-size="8.8" font-weight="800" font-family="JetBrains Mono">${cleanTitle}</text>
+    <text x="0" y="4" text-anchor="middle" fill="${m.botNetUsd>=0?'#34d399':'#fb7185'}" font-size="7.8" font-family="JetBrains Mono">B ${fmtSignUsd(m.botNetUsd)}</text>
+    <text x="0" y="14" text-anchor="middle" fill="${m.orgNetUsd>=0?'#34d399':'#fb7185'}" font-size="7.8" font-family="JetBrains Mono">O ${fmtSignUsd(m.orgNetUsd)}</text>
+  </g>`;
+  for (const p of pts.values()) {
+    svg += `<g style="cursor:pointer" onclick="loadDossier('${p.addr}')" transform="translate(${p.x},${p.y})">`;
+    if (p.type === "FUNDER_HUB") {
+      svg += `<rect x="-32" y="-13" width="64" height="26" rx="5" fill="#1f0710" stroke="#fb7185"/><text x="0" y="-1" text-anchor="middle" fill="#fda4af" font-size="7.3" font-weight="700" font-family="JetBrains Mono">HUB·${p.short}</text><text x="0" y="8" text-anchor="middle" fill="#fda4af" opacity="0.7" font-size="6.2" font-family="JetBrains Mono">FUNDER</text>`;
+    } else {
+      const sub = (p.tokBuys || p.tokSells) ? `${p.tokBuys}B/${p.tokSells}S` : `${p.pct}%`;
+      svg += `<rect x="-32" y="-12" width="64" height="24" rx="5" fill="#09111f" stroke="${p.col}"/><circle cx="-24" cy="-2" r="2.1" fill="${p.col}"/><text x="2" y="-1" text-anchor="middle" fill="#f1f5f9" font-size="7.8" font-weight="700" font-family="JetBrains Mono">${p.short}</text><text x="0" y="8" text-anchor="middle" fill="#94a3b8" font-size="6.5" font-family="JetBrains Mono">${sub}</text>`;
+    }
+    svg += `</g>`;
+  }
+  svg += `</svg>`;
+  document.getElementById("mxTopo").innerHTML = svg;
+
+  const safePName = String(d.poolName || "").replace(/['"]/g, "");
+  const dcs = m.decClusters || [];
+  document.getElementById("mxClips").innerHTML = dcs.length
+    ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + dcs.map(c => `<button class="btn" style="padding:3px 8px;font-size:10px" onclick="flagItem('clip','${c.clip}','DEC_CLUSTER','${safePName}')">⚑ Clip ${c.clip} (${c.walletCount}w · ${fmtSignUsd(c.netUsd)})</button>`).join("") + '</div>'
+    : '';
+  const mach = (m.topMachines || []).slice(0, 6);
+  document.getElementById("mxRoster").innerHTML = mach.length
+    ? '<table class="mono"><thead><tr><th>Machine</th><th>Role</th><th>B/S</th><th>Vol</th><th>Push</th></tr></thead><tbody>' +
+      mach.map(x => `<tr class="rclick" onclick="loadDossier('${x.addr}')"><td>${x.short}..</td><td><span class="badge ${x.flaggedTag?'b-m':x.role==='ATOMIC_MEV'?'b-p':x.role==='DEC_CLUSTER'?'b-c':'b-g'}">${x.flaggedTag||x.role}</span></td><td>${x.buys}/${x.sells}</td><td>${fmtUsd(x.totalUsd)}</td><td class="${x.netUsd>=0?'pos':'neg'}">${fmtSignUsd(x.netUsd)}</td></tr>`).join("") +
+      '</tbody></table>'
+    : '<div class="mut mono">No active machine cluster.</div>';
+}
+
+async function openXray(poolAddr, poolName, ref) {
+  closeDrawer();
+  activePool = poolAddr;
+  let trade = null;
+  if (ref?.kind === "open") trade = copilotData?.open?.[ref.idx] ? { ...copilotData.open[ref.idx], _isOpen: true } : null;
+  else if (ref?.kind === "closed") trade = copilotData?.closed?.[ref.idx] ? { ...copilotData.closed[ref.idx], _isOpen: false } : null;
+  else {
+    const op = (copilotData?.open || []).find(x => x.poolAddr === poolAddr);
+    const cl = (copilotData?.closed || []).find(x => x.poolAddr === poolAddr);
+    trade = op ? { ...op, _isOpen: true } : cl ? { ...cl, _isOpen: false } : null;
+  }
+  activeTrade = trade;
+
+  document.getElementById("xrayBackdrop").classList.add("open");
+  document.getElementById("mxTitle").textContent = poolName || poolAddr.slice(0, 10);
+  document.getElementById("mxMeta").textContent = "Querying live CoinGecko Pro 1m OHLCV + 300 mainnet swaps...";
+  document.getElementById("tvChart").innerHTML = '<div class="mut mono" style="padding:130px 20px;text-align:center">Hydrating TradingView 1m candles...</div>';
+  setSubTab("machines");
+
+  const d = await fetch("/api/xray?pool=" + encodeURIComponent(poolAddr)).then(r => r.json());
+  if (d.error) { document.getElementById("tvChart").innerHTML = `<div class="neg mono" style="padding:40px">${d.error}</div>`; return; }
+  lastXray = d;
+  const m = d.micro || {}, avgTx = Number(m.avgTxUsd || 0);
+  const showLiq = d.liqUsd > 0 ? d.liqUsd : (trade?.liq || 0);
+
+  document.getElementById("mxTitle").textContent = `${d.poolName} (${d.dex})`;
+  document.getElementById("mxMeta").innerHTML = `LP <b>${fmtUsd(showLiq)}</b> · Bot <b>${m.botPct}%</b> · AvgTx <b>$${avgTx.toFixed(0)}</b> · ${m.atomicBots||0} Atomic MEV`;
+  document.getElementById("mxBuyBtn").href = `https://jup.ag/swap/SOL-${d.baseTok || d.poolAddr}`;
+
+  const isFakeWash = m.hunterMode === "WASH_ONLY" || (avgTx > 0 && avgTx < 15 && m.botPct >= 65);
+  const isDump = m.hunterMode === "DUMP_TRAP" || m.hunterMode === "BOTH_DRAINING" || m.hunterMode === "LP_PULL_RUG";
+  const isStealth = showLiq >= 4000 && showLiq <= 35000 && avgTx >= 60 && d.washRatio <= 2.5;
+  const isRide = (m.hunterMode === "FLYWHEEL_MODE" && !isFakeWash) || isStealth || (avgTx >= 25 && m.botPct >= 50 && m.hunterMode === "ACTIVE_CHURN" && m.orgNetUsd >= 0);
+  const col = isRide ? "#34d399" : isFakeWash ? "#fbbf24" : isDump ? "#fb7185" : "#22d3ee";
+  const bg  = isRide ? "rgba(16,185,129,0.12)" : isFakeWash ? "rgba(245,158,11,0.12)" : isDump ? "rgba(244,63,94,0.12)" : "rgba(34,211,238,0.12)";
+  const lbl = isStealth ? "💎 STEALTH MULTI-WALLET MEV · #1 ALPHA SPECIES"
+    : isRide ? "⚡ MATRIX MEV ENGINE · RIDE SIDECAR & EXIT ON RED CHURN"
+    : isFakeWash ? "☠ FAKE $2 BUMP WASH · HARD SKIP"
+    : isDump ? `🎯 ${m.hunterMode} · BOTS UNLOADING · EXIT SIGNAL`
+    : "🔵 MEV COIL / ACTIVE CHURN · MONITOR 1M CANDLES";
+  const vb = document.getElementById("mxVerdict");
+  vb.style.background = bg; vb.style.borderColor = col;
+  vb.innerHTML = `<b style="color:${col};font-size:11.5px">${lbl}</b><div class="mut" style="font-size:10.5px;margin-top:4px">Bot Push: ${fmtSignUsd(m.botNetUsd)} · Org Push: ${fmtSignUsd(m.orgNetUsd)} · Bot Vol: ${m.botPct}% · AvgTx: $${avgTx.toFixed(1)}</div>`;
+
+  // 4-step replay if matched trade exists
+  const rep = document.getElementById("mxReplay");
+  if (trade) {
+    const isOpen = trade._isOpen;
+    const pct = isOpen ? trade.lastPct : trade.netPct;
+    const dur = trade.holdSec ? `${Math.floor(trade.holdSec/60)}m ${trade.holdSec%60}s` : "LIVE";
+    rep.innerHTML = `<div class="replay-card mono">
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800">
+        <span style="color:#e9d5ff">● CO-PILOT EXECUTION REPLAY · ${trade.name}</span>
+        <span class="${pct>=0?'pos':'neg'}">${isOpen?'LIVE OPEN':'CLOSED '+dur} · ${pct>=0?'+':''}${pct}%</span>
+      </div>
+      <div class="replay-grid">
+        <div class="rstep"><div class="k">1. TRIGGER</div><div class="v">${trade.trigger||trade.gear}</div><div class="s">Bot ${m.botPct}% · AvgTx $${avgTx.toFixed(0)}</div></div>
+        <div class="rstep"><div class="k">2. ENTRY</div><div class="v pos">${fmtPx(trade.entryPrice)}</div><div class="s">100% CoinGecko Signal</div></div>
+        <div class="rstep"><div class="k">3. EXIT PATH</div><div class="v amb">${isOpen?(trade.armedTrail?'🔒 TRAIL ARMED':'RIDING 1M'):trade.reason}</div><div class="s">${isOpen?'Live 18s 1m Churn':'Peak +'+trade.peakPct+'%'}</div></div>
+        <div class="rstep"><div class="k">4. OUTCOME</div><div class="v ${pct>=0?'pos':'neg'}" style="font-size:13.5px">${pct>=0?'+':''}${pct}% ${isOpen?'LIVE':'NET'}</div><div class="s">After 1.2% RT Fee</div></div>
+      </div>
+    </div>`;
+  } else rep.innerHTML = "";
+
+  document.getElementById("mxGuardPre").textContent = JSON.stringify({
+    pool: d.poolName, poolAddr: d.poolAddr, dex: d.dex,
+    sidecarAction: isRide ? "RIDE_SIDECAR" : isDump ? "CHURN_SHUTOFF_EXIT" : isFakeWash ? "SKIP_FAKE_WASH" : "MONITOR",
+    hunterMode: m.hunterMode, avgTxUsd: +avgTx.toFixed(1), botPct: m.botPct,
+    botNetUsd: m.botNetUsd, orgNetUsd: m.orgNetUsd, atomicBots: m.atomicBots, liqUsd: showLiq
+  }, null, 2);
+
+  renderTvChart(d, trade);
+  renderSwapTape(d);
+  renderTopo(d);
+}
+
+async function loadDossier(addr) {
+  setSubTab("dossier");
+  document.getElementById("mxDosBody").innerHTML = '<span class="mut">Querying CoinGecko /wallets/pnl + SOL Master Funder...</span>';
+  const d = await fetch("/api/dossier?addr=" + encodeURIComponent(addr)).then(r => r.json());
+  if (d.error) { document.getElementById("mxDosBody").innerHTML = `<span class="neg">${d.error}</span>`; return; }
+  const bt = d.backtrace || {}, s = d.summary;
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span><span class="badge b-p">${d.role}</span> <span class="mut">${d.address.slice(0,12)}..</span></span>
+    <a class="btn" style="padding:3px 8px;font-size:10px" href="https://solscan.io/account/${d.address}" target="_blank">Solscan ↗</a>
+  </div>
+  <div style="margin-bottom:8px">Bal: <b>${bt.balSol??'—'} SOL</b> · Revert: <b>${bt.revertPct??'N/A'}%</b> · Funder: <b class="pos">${bt.masterFunder?bt.masterFunder.slice(0,12)+'.. (+'+bt.solFunded+'S)':'Router/PDA'}</b></div>`;
+  if (s) html += `<div style="margin-bottom:8px">CoinGecko Realized PnL: <b class="${s.realizedPnlUsd>=0?'pos':'neg'}">${fmtSignUsd(s.realizedPnlUsd)}</b> · Tokens: <b>${s.totalTokens}</b></div>`;
+  html += `<div style="display:flex;gap:6px;margin-bottom:8px">
+    <select id="flagRoleSel"><option>MEV_SQUAD</option><option>ATOMIC_MEV</option><option>RUG_CLUSTER</option></select>
+    <button class="btn btn-vio" style="padding:4px 9px;font-size:10px" onclick="flagItem('wallet','${d.address}',document.getElementById('flagRoleSel').value,'Flagged in HUNTR')">⚑ Flag Wallet</button>
+    ${bt.masterFunder ? `<button class="btn" style="padding:4px 9px;font-size:10px" onclick="flagItem('wallet','${bt.masterFunder}','MASTER_FUNDER','Funded ${d.address.slice(0,8)}')">⚑ Flag Funder</button>` : ''}
+  </div>`;
+  if (d.topTokens?.length) {
+    html += '<table><thead><tr><th>Token</th><th>B/S</th><th>Vol</th><th>PnL</th></tr></thead><tbody>' +
+      d.topTokens.slice(0, 4).map(t => `<tr><td>${t.sym}</td><td>${t.buys}/${t.sells}</td><td>${fmtUsd(t.volUsd)}</td><td class="${t.realizedUsd>=0?'pos':'neg'}">${fmtSignUsd(t.realizedUsd)}</td></tr>`).join("") + '</tbody></table>';
+  }
+  document.getElementById("mxDosBody").innerHTML = html;
+}
+
+async function flagItem(type, target, tag, note) {
+  await fetch("/api/flags", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type, target, tag, note: note || "" }) });
+  showToast(`⚑ FLAGGED ${tag}: ${String(target).slice(0, 10)}..`);
+  await fetchData();
+}
+async function unflagItem(type, target) {
+  await fetch("/api/flags", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "delete", type, target }) });
+  showToast("REMOVED FROM WATCHLIST");
+  await fetchData();
+  openDrawer("flags");
+}
+async function flagSquadFromXray() {
+  if (!lastXray) return;
+  const d = lastXray, m = d.micro || {};
+  const sym = String(d.poolName || "MEV").split("/")[0].trim().replace(/[^A-Za-z0-9]/g, "").slice(0, 8).toUpperCase() || "MEV";
+  const tag = "SQUAD_" + sym;
+  const bots = (m.topMachines || []).filter(x => x.role === "ATOMIC_MEV" || x.role === "DEC_CLUSTER" || x.role === "CHURN_MM").slice(0, 6);
+  const clips = (m.decClusters || []).slice(0, 4);
+  const reqs = [
+    ...bots.map(b => fetch("/api/flags", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "wallet", target: b.addr, tag, note: `${d.poolName} (${d.dex}) · ${b.buys}B/${b.sells}S` }) })),
+    ...clips.map(c => fetch("/api/flags", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "clip", target: c.clip, tag, note: `${d.poolName} clip` }) }))
+  ];
+  if (!reqs.length) { showToast("NO MEV BOTS TO FLAG ON THIS POOL"); return; }
+  await Promise.all(reqs);
+  showToast(`🚨 FLAGGED ${tag}: ${bots.length} BOTS + ${clips.length} CLIPS`);
+  await fetchData();
+}
+function copySdk() {
+  const c = `const g = await fetch("${window.location.origin}/api/guard?pool=${activePool || "POOL_ADDR"}").then(r => r.json());\nif (g.hunterMode === "FLYWHEEL_MODE" && g.avgTxUsd >= 25) enterSidecar(g.maxSizeMult || 1);\nif (g.hunterMode === "DUMP_TRAP") exitBeforeDump();`;
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(c).catch(() => {});
+  else { const ta = document.createElement("textarea"); ta.value = c; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} document.body.removeChild(ta); }
+  showToast("📋 COPIED 1-LINE /api/guard SNIPER SNIPPET");
+}
+
+function openDrawer(kind) {
+  const bd = document.getElementById("drawerBackdrop");
+  const title = document.getElementById("drawerTitle");
+  const body = document.getElementById("drawerBody");
+  bd.classList.add("open");
+
+  if (kind === "history") {
+    const st = copilotData?.stats || {};
+    title.textContent = `🏆 VERIFIED LIVE CO-PILOT HISTORY · PF ${st.profitFactor||0} · ${st.netPct>=0?'+':''}${st.netPct||0}% NET (${st.wins||0}/${st.n||0})`;
+    body.innerHTML = (copilotData?.closed || []).map((c, i) => `
+      <div class="mini-row" onclick="openXray('${c.poolAddr}','${String(c.name).replace(/['"]/g,"")}',{kind:'closed',idx:${i}})">
+        <span><span class="badge ${c.netPct>=0?'b-g':'b-r'}">${c.gear||'V1'}</span> <b>${c.name}</b> <span class="mut">${c.dex} · ${c.reason} · ${c.holdSec}s</span></span>
+        <span class="${c.netPct>=0?'pos':'neg'}"><b>${c.netPct>=0?'+':''}${c.netPct}%</b> <span class="mut">(pk +${c.peakPct}%)</span></span>
+      </div>`).join("") || '<span class="mut">No closed trades yet.</span>';
+  } else if (kind === "species") {
+    title.textContent = "🧬 192.3H COINGECKO TAPE — OUTLIER-PROOF SOLANA BOT SPECIES PROOF (22,204 POOLS)";
+    body.innerHTML = `<div class="mut" style="margin-bottom:10px;font-size:11px">Every trade capped at +50% max &amp; top-2 outliers trimmed completely after 1.2% round-trip fee:</div>
+      <table><thead><tr><th>Bot Species</th><th>Signature</th><th>Sample</th><th>Crash -20%</th><th>Cap50 PF</th><th>TRIM-2 PF</th><th>Verdict</th></tr></thead><tbody>
+        <tr><td><span class="badge b-g">💎 STEALTH MEV</span></td><td>LP $4K–$30K · w&le;2.5 · $60+/tx · v/l&lt;1.5</td><td>154 (50p)</td><td class="pos">6%</td><td class="pos"><b>1.40</b></td><td class="pos"><b>1.22</b></td><td><span class="badge b-g">RIDE SIDECAR</span></td></tr>
+        <tr><td><span class="badge b-c">🐟 RETAIL SWARM</span></td><td>LP $4K–$60K · w&le;3.0 · $1–$14/tx · buy&ge;58%</td><td>52</td><td class="amb">25%</td><td class="pos"><b>1.78</b></td><td class="pos"><b>Med +3.1%</b></td><td><span class="badge b-c">TIGHT CHURN</span></td></tr>
+        <tr><td><span class="badge b-p">⚡ MEV STAIRCASE</span></td><td>Wave #1 Only · $35+/tx · 1m Green Staircase</td><td>61</td><td class="amb">32%</td><td class="pos"><b>1.48</b></td><td class="amb">Wave #2: 0.81</td><td><span class="badge b-p">WAVE #1 ONLY</span></td></tr>
+        <tr><td><span class="badge b-y">☠ $2 BUMP WASH</span></td><td>w&gt;3.0 · avgTx $1–$14 fake bump bots</td><td>117</td><td class="neg">38%</td><td class="neg">0.83</td><td class="neg">0.79</td><td><span class="badge b-r">HARD SKIP</span></td></tr>
+        <tr><td><span class="badge b-d">⚖ SYMMETRIC ARB</span></td><td>47%–53% buy/sell · w&ge;2.2 spread bots</td><td>37</td><td>16%</td><td class="neg">0.48</td><td class="neg">0.34</td><td><span class="badge b-r">HARD SKIP</span></td></tr>
+        <tr><td><span class="badge b-d">🏛 HEAVY LP</span></td><td>LP &ge; $80K institutional router flow</td><td>3,018</td><td>2%</td><td class="neg">0.50</td><td class="neg">0.49 (-3,559%)</td><td><span class="badge b-r">HARD SKIP</span></td></tr>
+      </tbody></table>`;
+  } else if (kind === "sdk") {
+    const samplePool = activePool || copilotData?.open?.[0]?.poolAddr || copilotData?.closed?.[0]?.poolAddr || "BzUKB9EkaG5DhPm62nG2RgNMQFAB1rNoZqZ5sp6jpkv5";
+    const sampleName = lastXray?.poolName || copilotData?.open?.[0]?.name || copilotData?.closed?.[0]?.name || "Brain / SOL";
+    const jsCode = `// 1-Line HUNTR Microstructure Guardrail (100% CoinGecko Pro API)
+const g = await fetch("${window.location.origin}/api/guard?pool=${samplePool}").then(r => r.json());
+
+if (g.hunterMode === "WASH_ONLY" || g.avgTxUsd < 15) return skip("Fake $2 bump-wash trap");
+if (g.hunterMode === "FLYWHEEL_MODE" && g.avgTxUsd >= 25) enterSidecar(g.maxSizeMult || 1);
+if (g.hunterMode === "DUMP_TRAP") exitBeforeDump(); // Exits MEV dumps before red candles`;
+    const curlCode = `curl -s "${window.location.origin}/api/guard?pool=${samplePool}" | jq .`;
+    title.textContent = "🔌 SNIPER BUILDER GUARDRAIL API — GET /api/guard?pool=...";
+    body.innerHTML = `
+      <div style="padding:12px 14px;border-radius:12px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);margin-bottom:12px;font-family:Inter,sans-serif;line-height:1.5;color:#e2e8f0">
+        <b class="amb mono" style="font-size:11px">WHY THIS EXISTS · BUILT FOR SOLANA SNIPER BUILDERS</b><br>
+        If we can't tell sniper builders to stop, we give them a 1-line CoinGecko-powered microstructure API so their bots stop feeding $2 bump-wash farms, detect Stealth Multi-Wallet MEV early, and exit MEV dumps 60–90 seconds before the crash candle.
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="cyn" style="font-size:11px">JAVASCRIPT / NODE BOT INTEGRATION (Sample: ${sampleName})</span>
+        <button class="btn btn-em" onclick="copySdk()">📋 Copy JS Snippet</button>
+      </div>
+      <pre class="sdk" style="margin-bottom:12px">${jsCode.replace(/</g,"&lt;")}</pre>
+      <div class="mut" style="font-size:10.5px;margin-bottom:5px">LIVE TERMINAL TEST</div>
+      <pre class="sdk" style="margin-bottom:12px">${curlCode}</pre>
+      <div class="mut" style="font-size:10.5px;margin-bottom:5px">LIVE /api/guard RESPONSE (${sampleName})</div>
+      <pre id="sdkLiveJson" class="sdk">Fetching live /api/guard response...</pre>`;
+    fetch("/api/guard?pool=" + encodeURIComponent(samplePool)).then(r => r.json()).then(j => {
+      const el = document.getElementById("sdkLiveJson");
+      if (el) el.textContent = JSON.stringify(j, null, 2);
+    }).catch(() => {});
+  } else if (kind === "flags") {
+    const fl = payload?.flags || { wallets: {}, clips: {} };
+    const rows = [
+      ...Object.values(fl.wallets || {}).map(w => ({ type: "wallet", id: w.addr, tag: w.tag, note: w.note })),
+      ...Object.values(fl.clips || {}).map(c => ({ type: "clip", id: c.clip, tag: c.tag, note: c.note }))
+    ];
+    title.textContent = `⚑ FLAGGED MEV SQUADS, WALLETS & DECIMAL CLIPS (${rows.length})`;
+    body.innerHTML = rows.length
+      ? rows.map(r => `<div class="mini-row"><span><span class="badge b-m">${r.tag}</span> <b>${r.id}</b> <span class="mut">${r.note||""}</span></span><button class="btn" onclick="unflagItem('${r.type}','${r.id}')">Remove</button></div>`).join("")
+      : '<span class="mut">No squads flagged yet — open any pool card and click "⚑ Flag MEV Squad" to track returning MEV bots &amp; clips.</span>';
+  }
+}
+
+async function fetchData() {
+  const [mx, cp] = await Promise.all([
+    fetch("/api/matrix?group=" + encodeURIComponent(currentDex)).then(r => r.json()),
+    fetch("/api/copilot").then(r => r.json()).catch(() => null)
+  ]);
+  payload = mx;
+  copilotData = cp;
+  renderTop(mx, cp);
+  renderBoard();
+}
+fetchData();
+setInterval(fetchData, 10000);
+</script>
+</body>
+</html>
