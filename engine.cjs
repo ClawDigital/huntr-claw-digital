@@ -899,6 +899,7 @@ async function fetchLiveCandleChurn(poolAddr) {
       volDead,
       postBleed,
       g1Ignite,
+      staleSec: Math.max(0, Math.round((Date.now() - live.ts) / 1000)),
       updatedAt: Date.now()
     };
     copilotCandleCache.set(poolAddr, { ts: Date.now(), data });
@@ -958,6 +959,8 @@ async function stepCopilot(exitsOnly = false) {
       let reason = null;
       if (curMode === "LP_PULL_RUG" || (p && p.trueLp5mPct !== undefined && p.trueLp5mPct <= -10)) {
         reason = "TRUE_LP_RUG_EJECT";
+      } else if (candle && (candle.staleSec >= 240 || (curMode === "DUMP_TRAP" && candle.staleSec >= 150))) {
+        reason = "STALE_POOL_FROZEN";
       } else if (isG2) {
         // GEAR 2 (Fast Clean Surges): breathe to +12%..+40%+, exit on red churn / trail
         const trailGap = pos.peakPct >= 25.0 ? 4.0 : 6.0;
@@ -1025,7 +1028,7 @@ async function stepCopilot(exitsOnly = false) {
       const chg1h = Number(p.chg1h || 0);
 
       // Hard micro guardrails (require verified /trades scan)
-      if (!micro && !(chg5m >= 1.5 && buyRatio >= 0.60 && wash <= 2.5)) continue;
+      if (!micro && (p.dex === "meteora-damm-v2" || !(chg5m >= 1.5 && buyRatio >= 0.60 && wash <= 2.5))) continue;
       if (micro) {
         if (micro.hunterMode === "WASH_ONLY" || micro.hunterMode === "DUMP_TRAP" || micro.hunterMode === "BOTH_DRAINING" || micro.hunterMode === "LP_PULL_RUG" || micro.hunterMode === "BOT_ABSORBING") continue;
         if ((micro.orgNetUsd || 0) < 0) continue;
@@ -1077,7 +1080,7 @@ async function stepCopilot(exitsOnly = false) {
       if (!entryCandle) continue;
       if (entryCandle.heavyRedBar || entryCandle.redVolPct >= 58 || entryCandle.inMacroDowntrend) continue;
       if (entryCandle.volDead || entryCandle.postBleed || (entryCandle.ext45m || 0) > 30) continue;
-      if (!entryCandle.g1Ignite || entryCandle.redVolPct >= 48) continue;
+      if (!entryCandle.g1Ignite || entryCandle.redVolPct >= 48 || (entryCandle.staleSec || 0) > 120) continue;
       if ((entryCandle.ext15m || 0) > 35) continue;
       if (entryCandle.livePct <= 0 && !entryCandle.isFirstRedShelf) continue;
       const entryPrice = (entryCandle && entryCandle.px > 0) ? entryCandle.px : c.p.price;
