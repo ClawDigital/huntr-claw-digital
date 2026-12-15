@@ -1056,7 +1056,6 @@ async function stepCopilot(exitsOnly = false) {
 
       const isFlywheel = !!(micro && micro.hunterMode === "FLYWHEEL_MODE" && micro.botNetUsd >= 180 && micro.orgNetUsd >= 180);
       const isStealthMev = p.liq >= 4500 && p.liq <= 35000 && wash <= 2.5 && avgTx >= 55 && volToLiq >= 0.35 && volToLiq < 1.5 && chg5m >= 0.3 && chg5m <= 10;
-      const isStealthMev = p.liq >= 4500 && p.liq <= 35000 && wash <= 2.5 && avgTx >= 55 && volToLiq >= 0.35 && volToLiq < 1.5 && chg5m >= 0.3 && chg5m <= 10;
       const isGear2 = (volToLiq >= 1.5 && buyRatio >= 0.60 && totalTx >= 25) || (isLaunchpad && isFlywheel && volToLiq >= 1.2);
       const isGear1 = !isGear2 && (
         (volToLiq >= 0.6 && buyRatio >= 0.56 && totalTx >= 20 && chg5m > 0 && chg1h > -12) ||
