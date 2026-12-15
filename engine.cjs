@@ -1013,7 +1013,7 @@ async function stepCopilot(exitsOnly = false) {
       if (p.isMajor || !/\/\s*(SOL|WSOL|USDC|USDT|WBTC|USD1)\b/i.test(p.name || "") || !p.price || p.price <= 0) continue;
       if (p.dex === "pump-fun" && (p.liq || 0) < 8000) continue;
       const micro = microCache.get(p.addr)?.data || null;
-      if (p.dex === "meteora-dbc" && (p.liq || 0) < 6000) continue;
+      if (p.dex === "meteora" || p.dex === "meteora-dbc") continue;
       if (p.dex !== "meteora-damm-v2" && p.createdAt && (now - Date.parse(p.createdAt)) < 5 * 60_000) continue;
       if (!p.liq || p.liq < 4500 || p.liq > 400000) continue;
       if (!p.vol1h || p.vol1h < 2500) continue;
@@ -1028,7 +1028,8 @@ async function stepCopilot(exitsOnly = false) {
       const chg1h = Number(p.chg1h || 0);
 
       // Hard micro guardrails (require verified /trades scan)
-      if (!micro && (p.dex === "meteora-damm-v2" || !(chg5m >= 1.5 && buyRatio >= 0.60 && wash <= 2.5))) continue;
+      const isFastAlphaDex = p.dex === "meteora-damm-v2" || p.dex === "raydium-launchlab";
+      if (!micro && !isFastAlphaDex) continue;
       if (micro) {
         if (micro.hunterMode === "WASH_ONLY" || micro.hunterMode === "DUMP_TRAP" || micro.hunterMode === "BOTH_DRAINING" || micro.hunterMode === "LP_PULL_RUG" || micro.hunterMode === "BOT_ABSORBING") continue;
         if ((micro.orgNetUsd || 0) < 0) continue;
@@ -1054,20 +1055,22 @@ async function stepCopilot(exitsOnly = false) {
       if (avgTx > 0 && avgTx < 20) continue; // Block <$20/tx $1 sybil micro-bump farms
 
       const isFlywheel = !!(micro && micro.hunterMode === "FLYWHEEL_MODE" && micro.botNetUsd >= 180 && micro.orgNetUsd >= 180);
+      const isStealthMev = p.liq >= 4500 && p.liq <= 35000 && wash <= 2.5 && avgTx >= 55 && volToLiq >= 0.35 && volToLiq < 1.5 && chg5m >= 0.3 && chg5m <= 10;
       const isGear2 = (volToLiq >= 1.5 && buyRatio >= 0.60 && totalTx >= 25) || (isLaunchpad && isFlywheel && volToLiq >= 1.2);
       const isGear1 = !isGear2 && (
         (volToLiq >= 0.6 && buyRatio >= 0.56 && totalTx >= 20 && chg5m > 0 && chg1h > -12) ||
         (isFlywheel && buyRatio >= 0.52 && (volToLiq >= 0.25 || p.vol1h >= 8000))
       );
-      if (!isGear2 && !isGear1) continue;
+      if (p.dex === "pumpswap" && !isStealthMev && !isFlywheel) continue;
+      if (!isGear2 && !isStealthMev && !isGear1) continue;
 
       const score = (p.dex === "meteora-damm-v2" ? 80 : 0) + (isGear2 ? 100 : 0) + (isFlywheel ? 40 : 0) + (volToLiq * 15) + (buyRatio * 30) - (wash * 5);
       candidates.push({
         p, micro, wash, volToLiq, buyRatio, chg5m, chg1h, isFlywheel,
-        gear: isGear2 ? "GEAR2_SURGE" : "GEAR1_CHURN",
+        gear: isGear2 ? "GEAR2_SURGE" : (isStealthMev ? "STEALTH_MEV" : "GEAR1_CHURN"),
         trigger: isGear2
           ? (isFlywheel ? "G2_FLYWHEEL_SURGE" : "G2_CLEAN_SURGE")
-          : "G1_MOVER_CHURN",
+          : (isStealthMev ? "STEALTH_MEV_BUILD" : "G1_MOVER_CHURN"),
         score
       });
     }
@@ -1079,9 +1082,8 @@ async function stepCopilot(exitsOnly = false) {
       const entryCandle = await fetchLiveCandleChurn(c.p.addr);
       if (!entryCandle) continue;
       if (entryCandle.heavyRedBar || entryCandle.redVolPct >= 58 || entryCandle.inMacroDowntrend) continue;
-      if (entryCandle.volDead || entryCandle.postBleed || (entryCandle.ext45m || 0) > 30) continue;
-      if (!entryCandle.g1Ignite || entryCandle.redVolPct >= 48 || (entryCandle.staleSec || 0) > 120) continue;
-      if ((entryCandle.ext15m || 0) > 35) continue;
+      if (entryCandle.volDead || (entryCandle.staleSec || 0) > 120 || entryCandle.greenStreak >= 5) continue;
+      if ((entryCandle.ext15m || 0) > 65) continue;
       if (entryCandle.livePct <= 0 && !entryCandle.isFirstRedShelf) continue;
       const entryPrice = (entryCandle && entryCandle.px > 0) ? entryCandle.px : c.p.price;
       copilotOpen.set(c.p.addr, {
